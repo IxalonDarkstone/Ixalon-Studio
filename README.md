@@ -24,7 +24,7 @@ It is built for creators who want one consistent interface over several ComfyUI 
 [![Deploy on RunPod](https://img.shields.io/badge/Deploy%20on-RunPod-673ab7?style=for-the-badge)](RUNPOD_TEMPLATE_URL_HERE)
 
 1. Create a RunPod **Network Volume** (150 GB or more) in the region you will launch pods in.
-2. Populate the volume with the bootstrap script (folders, public model downloads, and a placeholder `watermark.png`). See [Network Volume bootstrap](docs/DEPLOY_RUNPOD.md#4-populate-the-network-volume). Use a GPU with **32 GB of VRAM or more** (RTX 5090 32 GB, RTX Pro 4500/6000, L40S 48 GB, or A100 80 GB).
+2. Populate the volume with the bootstrap script (folders, public model downloads, and a placeholder `watermark.png`). See [Network Volume bootstrap](docs/DEPLOY_RUNPOD.md#4-populate-the-network-volume). Use a GPU with **32 GB of VRAM or more** — **RTX 5090 32 GB** is the recommended sweet spot for Studio's NVFP4/FP8 stack, with L40S / RTX 6000 Ada (48 GB) as the high-VRAM step-up and A6000 / A40 (48 GB) as slower budget fallbacks. See [GPU recommendations and tradeoffs](docs/DEPLOY_RUNPOD.md#1-choose-a-gpu).
 3. Launch a pod from the template: **[Deploy on RunPod](RUNPOD_TEMPLATE_URL_HERE)** and attach the Network Volume at `/workspace`.
 4. Open `https://<pod-id>-8790.proxy.runpod.net`.
 

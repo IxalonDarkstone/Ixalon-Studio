@@ -6,16 +6,26 @@ This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The i
 
 ## 1. Choose a GPU
 
-Use a GPU with **32 GB of VRAM or more**.
+Use a GPU with **32 GB of VRAM or more**. Studio's default model stack leans heavily on **NVFP4**, **FP8**, and **INT8** weights plus **SageAttention 2.2** and a 31B Q4 local LLM, so GPU architecture matters almost as much as raw VRAM.
 
-| GPU | VRAM | Notes |
-| --- | --- | --- |
-| RTX 5090 | 32 GB | Recommended minimum. Comfortable for MiniMax H3, Open-H3 / SeedVR2 upscaling, and the local 31B writer/vision model. |
-| RTX Pro 4500 / RTX Pro 6000 | 32 GB and up | Same 32 GB+ recommendation. |
-| L40S | 48 GB | More headroom for video models plus the local LLM. |
-| A100 | 80 GB | Most headroom. |
+| GPU | Arch | VRAM | Expected Speed vs. RTX 5090* | Best For / Tradeoffs |
+| --- | --- | --- | --- | --- |
+| **RTX 5090** | Blackwell (`sm_120`) | 32 GB | **Baseline (1×) — Recommended** | **Best overall speed and price/performance.** Native **NVFP4** and **FP8** Tensor Cores plus ~1,792 GB/s memory bandwidth keep both ComfyUI (Krea, Wan 2.2, MiniMax H3) and the 31B local LLM fast. |
+| **RTX Pro 4500 / 6000 (Blackwell)** | Blackwell (`sm_120`) | 32–96 GB | Similar to faster | Same Blackwell NVFP4/FP8 advantage as the 5090, with extra VRAM headroom on the 6000 for keeping large models resident. |
+| **L40S / RTX 6000 Ada** | Ada (`sm_89`) | 48 GB | **~1.5–2× slower** | **Best 48 GB step-up.** Native FP8 Tensor Cores and 48 GB VRAM give extra headroom for 2K video upscaling and less model offloading. No native NVFP4 hardware acceleration (use FP8/BF16 checkpoints instead of NVFP4). |
+| **A100** | Ampere (`sm_80`) | 80 GB | **~1.5–2.5× slower** | **Maximum VRAM headroom** (80 GB) and strong memory bandwidth for the local LLM, but Ampere lacks native FP8 and NVFP4 Tensor Cores. |
+| **RTX A6000** | Ampere (`sm_86`) | 48 GB | **~2.5–3.5× slower** | **Budget 48 GB fallback** when 5090/L40S pods are scarce. Usable local LLM speed (~2.3× slower at 768 GB/s bandwidth), but FP8/NVFP4 workflows lose hardware acceleration. |
+| **A40** | Ampere (`sm_86`) | 48 GB | **~3–4× slower** | **Lowest-cost 48 GB fallback.** Lower clocks and bandwidth (696 GB/s) than the A6000; fine if you prioritize cheap 48 GB VRAM over render speed. |
 
-On 32 GB+ pods you can optionally add `--highvram --cache-lru 20` to `COMFY_EXTRA_ARGS`. These are general sizing guidelines, not benchmark results. Pick at least 32 GB of system RAM where possible.
+*Speed comparisons are architecture-level estimates (bandwidth, Tensor Core precision support, and clocks), not formal benchmarks.
+
+### Why RTX 5090 is recommended (and the Ampere caveat)
+
+- **Native NVFP4 + FP8 + bandwidth:** Studio's Krea (`realDream_krea2V1_nvfp4`, `krea2_turbo_fp8_scaled`) and MiniMax H3 (`qwen3vl_32b_minimax_h3_nvfp4_awq`) models are quantized to take advantage of Blackwell's native FP4/FP8 Tensor Cores, and the 31B local LLM (`llama-server`) is memory-bandwidth bound (~1,792 GB/s on the 5090 vs. 696–768 GB/s on A40/A6000).
+- **Avoid NVFP4 checkpoints on Ampere (A40 / A6000 / A100) and Ada (L40S / 6000 Ada):** NVFP4 hardware kernels are Blackwell-only (`sm_120`). On older architectures, NVFP4 weights either fail or fall back to slow software dequantization — use **BF16** or **FP8** equivalents instead, which fit comfortably in 48–80 GB of VRAM.
+- **24 GB GPUs are not recommended:** 24 GB cards (such as RTX 4090 / 3090) require heavy offloading and frequently hit OOM on MiniMax H3, 2K video upscaling, or running the 31B vision/writer LLM alongside ComfyUI.
+
+On 32 GB+ pods you can optionally add `--highvram --cache-lru 20` to `COMFY_EXTRA_ARGS`. Pick at least 32 GB of system RAM where possible.
 
 ## 2. Create a Network Volume
 
