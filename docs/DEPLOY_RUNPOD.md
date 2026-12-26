@@ -62,6 +62,22 @@ Studio creates `models`, `output`, `output/studio`, `studio_data`, `studio_data/
 
 Run the bootstrap script on a pod that has the Network Volume mounted at `/workspace`. It uses only the Python 3 standard library.
 
+### Before running: accept gated model terms and set API keys
+
+Most files download without any key. Two groups need one:
+
+1. **Gated Hugging Face (Image Edit only).** Sign in to Hugging Face and accept the terms on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy). This covers both `diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors` and `vae/flux2-vae.safetensors`. Then create a **read** token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) and pass it as `HF_TOKEN`.
+2. **Civitai.** Civitai downloads need a signed-in account. Create an API key at [civitai.com/user/account](https://civitai.com/user/account) (API Keys) and pass it as `CIVITAI_TOKEN`. This covers the Wan 2.2 SnatchKiss v11 models, the Wan motion LoRAs, the DaSiWa MiniMax H3 Ref2VA model, `ultra_real_krea2_v3`, and `age_krea2_loraholic`.
+
+Pass the keys as environment variables or flags (the values are never printed):
+
+```bash
+HF_TOKEN=hf_xxx CIVITAI_TOKEN=xxx python3 setup_runpod_volume.py --workspace /workspace --all
+python3 setup_runpod_volume.py --workspace /workspace --all --hf-token hf_xxx --civitai-token xxx
+```
+
+If a selected pack needs a key that is missing, the script prints a **Pre-flight Gated / Auth Checklist** with the exact terms pages to accept first, where to create each key, and how to pass it. On an interactive terminal (not with `--dry-run`) it then offers a hidden prompt for each missing key; press Enter to skip. Public files still download when a key is skipped, and the files that need it fail with HTTP 401/403 so you can rerun after setting the key. Already-downloaded files are skipped, so reruns only fetch what is missing.
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/setup_runpod_volume.py -o setup_runpod_volume.py
 curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/models.manifest.json -o models.manifest.json
@@ -94,6 +110,8 @@ Useful flags:
 | `--group` with `core`, `krea`, `anima`, `wan`, `h3`, `upscale`, `edit`, `llm`, or `all` | Limit downloads to one or more packs. `core` creates folders only. Comma-separated values are allowed. |
 | `--dry-run` | Create the folder tree and list downloads without fetching model files. |
 | `--manifest PATH` | Use a different manifest. Default is `models.manifest.json` next to the script. |
+| `--hf-token TOKEN` | Hugging Face read token for gated repos. Default is the `HF_TOKEN` environment variable. |
+| `--civitai-token KEY` | Civitai API key for Civitai downloads. Default is the `CIVITAI_TOKEN` environment variable. |
 
 With no `--group` and no `--all`, an interactive terminal asks which groups to download. If stdin is not a terminal, the script selects all groups.
 
@@ -103,7 +121,7 @@ Preview first:
 python3 setup_runpod_volume.py --workspace /workspace --all --dry-run
 ```
 
-Files marked `[manual]` have no download URL. Copy those from your own model store into the printed path under `/workspace/models/`.
+Files marked `[manual]` have no download URL. Copy those from your own model store into the printed path under `/workspace/models/`. When the upstream filename differs from the Studio filename, the script saves the download under the Studio filename.
 
 ## 5. Copy any remaining models
 
@@ -122,71 +140,74 @@ It reports which files are present and which are missing. Files without a downlo
 | Pack | Needed for | Files under `/workspace/models/` |
 | --- | --- | --- |
 | Krea | Generate (Krea 2), Restyle, Convert, Character Sheet | `diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors`, `diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors`, `text_encoders/qwen3vl_4b_fp8_scaled.safetensors`, `vae/qwen_image_vae.safetensors`, `upscale_models/4x-ClearRealityV1.pth`, `ultralytics/bbox/face_yolov8m.pt`, Krea LoRAs such as `loras/KreaReal/ultra_real_krea2_v3.safetensors` and `loras/Krea/krea2_identity_edit_v1_2.safetensors` |
-| Anima | Generate (Anima Turbo) | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors`, `diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors`, `text_encoders/anima_baseV10_txt.safetensors`, `vae/qwen_image_vae.safetensors` |
-| Wan | Wan 2.2 I2V | Wan 2.2 I2V 14B Lightspeed high and low models in `diffusion_models/WAN2.2/`, `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae/wan_2.1_vae.safetensors`, optional Wan motion LoRAs in `loras/Wan2.2/` |
+| Anima | Generate (Anima Turbo) | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors`, `text_encoders/anima_baseV10_txt.safetensors`, `vae/qwen_image_vae.safetensors` |
+| Wan | Wan 2.2 I2V | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors` and `...snatchkissLowV11.safetensors`, `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors`, `vae/wan_2.1_vae.safetensors`, and high/low LoRA pairs in `loras/Wan2.2/`: `SmoothXXXAnimation_*`, `DaSiWa_Wan22_*_Deepthroat_v11`, `cun1l1ngus-I2V-106epoc-*`, and `Sensual_fingering_v1_*` |
 | MiniMax H3 | MiniMax H3 Animate | `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors`, `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors`, `vae/minimax_h3_video_vae_fp16.safetensors`, `vae/minimax_h3_audio_vae_fp32.safetensors`, H3 turbo LoRA |
 | Upscale | Video Upscale, H3 inline upscale | `latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors`, `loras/minimax-h3/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors`, `vae/sol_h3_vae.safetensors`, `seedvr2/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16.safetensors`, `seedvr2/ema_vae_fp16.safetensors` |
 | Edit | Image Edit | `diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors`, `vae/flux2-vae.safetensors`, `text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors`, `text_encoders/qwen3-vl-4b-heretic.safetensors`, Ideogram LoRAs |
-| LLM | Describe, Prompt Tools, Write, Wan timeline writer | `llm/gemstrike-gemma4.gguf` (or your chosen GGUF) and `llm/gemma-4-31B-it-mmproj.gguf` (vision projector for Describe) |
+| LLM | Describe, Prompt Tools, Write, Wan timeline writer | `llm/gemstrike-gemma4.gguf` (GemStrike 31B Q4_K_M, or your chosen GGUF via `LLAMA_MODEL_PATH`) and `llm/gemma-4-31B-it-mmproj.gguf` (vision projector for Describe) |
 
 Respect each model author's license when downloading and using weights.
 
 ### Model gating audit
 
-The Studio image manifest (`docker/models.manifest.json`) sets `url` to `null` for **every** entry. The image therefore does not download models by itself; those files are manual until a URL is supplied.
+The Studio image manifest (`docker/models.manifest.json`) sets `url` to `null` for **every** entry. The image therefore does not download models by itself. The bootstrap manifest in this repository, `scripts/models.manifest.json`, adds verified upstream URLs, and the bootstrap script saves each download under the Studio filename even when the upstream filename differs.
 
-The public script manifest adds verified upstream URLs only when the remote filename matches the Studio filename. Live checks on December 26, 2026:
+Live checks on December 26, 2026:
 
 - Hugging Face model API `gated` field, plus an unauthenticated `HEAD` of the resolve URL. `302` means the file redirected to the CDN without a token. `401` means the download needs login or accepted terms.
-- Civitai download URLs checked with an unauthenticated `HEAD`.
+- Civitai model and version API responses confirmed each model id, version id, and upstream filename. Unauthenticated requests to each Civitai download URL returned `401`, so `CIVITAI_TOKEN` is required.
 
-| Pack | File | Shipped manifest | Upstream check | Result |
+Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safetensors` and `video_depth_anything/video_depth_anything_vits.pth` (only used by Character Swap, which is not in the public image), and `diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors`.
+
+| Pack | File | Bootstrap manifest | Upstream check | Result |
 | --- | --- | --- | --- | --- |
-| Krea | `diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors` | `url: null` | No exact public filename found. A similarly named ungated file exists on `sinatra-rd/real-dream-krea-2` (`krea2-v1-real-dream-nvfp4.safetensors`). | Manual |
-| Krea | `diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors` | `url: null` | `Comfy-Org/Krea-2`, gated=false, HEAD 302. Official `krea/Krea-2-Turbo` is gated=auto and HEAD 401, but the Comfy-Org repack is public. | Public Hugging Face |
-| Krea | `text_encoders/qwen3vl_4b_fp8_scaled.safetensors` | `url: null` | `Comfy-Org/Krea-2`, gated=false, HEAD 302 | Public Hugging Face |
-| Krea | `vae/qwen_image_vae.safetensors` | `url: null` | `Comfy-Org/Krea-2`, gated=false, HEAD 302 | Public Hugging Face |
-| Krea | `upscale_models/4x-ClearRealityV1.pth` | `url: null` | `Kim2091/ClearRealityV1`, gated=false, HEAD 302 | Public Hugging Face |
-| Krea | `ultralytics/bbox/face_yolov8m.pt` | `url: null` | `Bingsu/adetailer`, gated=false, HEAD 302 | Public Hugging Face |
-| Krea | `loras/KreaReal/ultra_real_krea2_v3.safetensors` | `url: null` | Civitai model 2462105, version 3490007, unauthenticated HEAD 401 | Civitai, token or login required |
-| Krea | `loras/KreaReal/Krea_Amateur_V4.safetensors` | `url: null` | No exact public filename found | Manual |
-| Krea | `loras/Krea/snofs_krea_v1_6.safetensors` | `url: null` | `Ashen3/SNOFS`, gated=false, HEAD 302 | Public Hugging Face |
-| Krea | `loras/Krea/ixkrea_v3.safetensors` | `url: null` | Custom LoRA, no public URL | Manual |
-| Krea | `loras/Krea/krea2_identity_edit_v1_2.safetensors` | `url: null` | `conradlocke/krea2-identity-edit`, gated=false, HEAD 302. Civitai copy also returned 307 without a token. | Public Hugging Face |
-| Krea | `loras/KreaSlider/krea2filterbypass3.safetensors` | `url: null` | `uzumix/krea2filterbypass3.safetensors`, gated=false, HEAD 302 | Public Hugging Face |
-| Krea | `loras/KreaSlider/age_krea2_loraholic.safetensors` | `url: null` | Civitai model 2533032, version 3067659, unauthenticated HEAD 401 | Civitai, token or login required |
-| Anima | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors` | `url: null` | Civitai and `darksidewalker/DaSiWa-Anima` publish related files under different names (`...obsidianArchivesV2-bf16`). No exact filename match. | Manual |
-| Anima | `diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors` | `url: null` | No exact public filename found | Manual |
-| Anima | `text_encoders/anima_baseV10_txt.safetensors` | `url: null` | `B0rghese/anima_baseV10_txt`, gated=false, HEAD 302 | Public Hugging Face |
-| Anima | `vae/qwen_image_vae.safetensors` | `url: null` | Same public file as the Krea pack | Public Hugging Face |
-| Anima | `loras/AnimaMine/ix_anima_v2.safetensors` | `url: null` | Custom LoRA, no public URL | Manual |
-| Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors` | `url: null` | Civitai lists a related TrueVision fp8 filename, not this exact file | Manual |
-| Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors` | `url: null` | Same as the high-noise file | Manual |
-| Wan | `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` | `url: null` | `Comfy-Org/Wan-2.1`, gated=false, HEAD 302 | Public Hugging Face |
-| Wan | `vae/wan_2.1_vae.safetensors` | `url: null` | `Comfy-Org/Wan-2.1`, gated=false, HEAD 302 | Public Hugging Face |
-| Wan | optional Wan motion LoRAs in `loras/Wan2.2/` | `url: null` | No exact public download confirmed | Manual |
-| MiniMax H3 | `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
-| MiniMax H3 | DaSiWa MiniMax H3 Ref2VA file | `url: null` | Civitai model 2877206, version 3457966, unauthenticated HEAD 401 | Civitai, token or login required |
-| MiniMax H3 | `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
-| MiniMax H3 | `text_encoders/qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors` | `url: null` | `Momoking/Qwen3-VL-32B-Heretic-MiniMax-H3-NVFP4`, gated=false, HEAD 302 | Public Hugging Face |
-| MiniMax H3 | `vae/minimax_h3_video_vae_fp16.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
-| MiniMax H3 | `vae/minimax_h3_video_vae_int8_convrot.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
-| MiniMax H3 | `vae/minimax_h3_audio_vae_fp32.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
-| MiniMax H3 | `sec/SeC-4B-fp16.safetensors` | `url: null` | `OpenIXCLab/SeC-4B` is gated=false, but it stores sharded weights, not this single filename | Manual |
-| MiniMax H3 | `video_depth_anything/video_depth_anything_vits.pth` | `url: null` | `depth-anything/Video-Depth-Anything-Small`, gated=false, HEAD 302 | Public Hugging Face |
-| Upscale | `latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` | `url: null` | `LBH-123-AI/Minimax_h3_latent_Upscaler`, gated=false, HEAD 302 | Public Hugging Face |
-| Upscale | `loras/minimax-h3/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors` | `url: null` | `father558/H3-Open-Regenerate-2K-ComfyUI-r128`, gated=false, HEAD 302 | Public Hugging Face |
-| Upscale | `vae/sol_h3_vae.safetensors` | `url: null` | `Efficient-Large-Model/Sol-H3-VAE`, gated=false, HEAD 302 | Public Hugging Face |
-| Upscale | `seedvr2/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16.safetensors` | `url: null` | `mekrod/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16`, gated=false, HEAD 302 | Public Hugging Face |
-| Upscale | `seedvr2/ema_vae_fp16.safetensors` | `url: null` | `numz/SeedVR2_comfyUI`, gated=false, HEAD 302 | Public Hugging Face |
-| Edit | `diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors` | `url: null` | Official `ideogram-ai/Ideogram-4.6-dev-Comfy` is gated=auto and HEAD 401. Its file is named `ideogram_4.6_int8_convrot.safetensors`. | Gated upstream; place manually or download after accepting terms and renaming |
-| Edit | `vae/flux2-vae.safetensors` | `url: null` | Present in gated `ideogram-ai/Ideogram-4.6-dev-Comfy` (HEAD 401). `black-forest-labs/FLUX.2-dev` is gated=auto. No ungated exact `flux2-vae.safetensors` download succeeded. | Gated upstream; manual |
-| Edit | `text_encoders/qwen3-vl-4b-heretic.safetensors` | `url: null` | `DreamFast/Qwen3-VL-4b-Heretic-ComfyUI`, gated=false, HEAD 302 | Public Hugging Face |
-| Edit | `text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors` | `url: null` | Related ungated Comfy file is named `Huihui-Qwen3-VL-8B-Instruct-abliterated.safetensors` | Manual unless you rename a matching download |
-| LLM | `llm/gemstrike-gemma4.gguf` | `url: null` | `UltimateIntent/GemStrike-31B-GGUF` is gated=false, but files use names such as `GemStrike-31B-Q4_K_M.gguf` | Manual; place your GemStrike GGUF under this name or set `LLAMA_MODEL_PATH` |
-| LLM | `llm/gemma-4-31B-it-mmproj.gguf` | `url: null` | `google/gemma-4-31B-it-qat-q4_0-gguf`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors` | Hugging Face download | `sinatra-rd/real-dream-krea-2`, `krea2-v1-real-dream-nvfp4.safetensors`, gated=false, HEAD 302; saved under the Studio filename | Public Hugging Face |
+| Krea | `diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors` | Hugging Face download | `Comfy-Org/Krea-2`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `text_encoders/qwen3vl_4b_fp8_scaled.safetensors` | Hugging Face download | `Comfy-Org/Krea-2`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `vae/qwen_image_vae.safetensors` | Hugging Face download | `Comfy-Org/Krea-2`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `upscale_models/4x-ClearRealityV1.pth` | Hugging Face download | `Kim2091/ClearRealityV1`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `ultralytics/bbox/face_yolov8m.pt` | Hugging Face download | `Bingsu/adetailer`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `loras/KreaReal/ultra_real_krea2_v3.safetensors` | Civitai download | Civitai model 2462105, version 3490007, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/KreaReal/Krea_Amateur_V4.safetensors` | `url: null` | Optional disabled LoRA slot in Convert/Restyle. The original Civitai page (model 689192) returns 404. | Manual (optional) |
+| Krea | `loras/Krea/snofs_krea_v1_6.safetensors` | Hugging Face download | `Ashen3/SNOFS`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `loras/Krea/krea2_identity_edit_v1_2.safetensors` | Hugging Face download | `conradlocke/krea2-identity-edit`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `loras/KreaSlider/krea2filterbypass3.safetensors` | Hugging Face download | `uzumix/krea2filterbypass3.safetensors`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `loras/KreaSlider/age_krea2_loraholic.safetensors` | Civitai download | Civitai model 2533032, version 3067659, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors` | Hugging Face download | `darksidewalker/DaSiWa-Anima`, `Non-Distilled/dasiwaAnima_obsidianArchivesV2-bf16.safetensors`, gated=false, HEAD 302; saved under the Studio filename | Public Hugging Face |
+| Anima | `text_encoders/anima_baseV10_txt.safetensors` | Hugging Face download | `B0rghese/anima_baseV10_txt`, gated=false, HEAD 302 | Public Hugging Face |
+| Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors` | Civitai download | Civitai model 1981116 (DaSiWa WAN 2.2 I2V 14B Lightspeed), version 2953474 SnatchKiss High v11, primary fp8 file, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors` | Civitai download | Civitai model 1981116 (DaSiWa WAN 2.2 I2V 14B Lightspeed), version 2953485 SnatchKiss Low v11, primary fp8 file, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` | Hugging Face download | `Comfy-Org/Wan-2.1`, gated=false, HEAD 302 | Public Hugging Face |
+| Wan | `vae/wan_2.1_vae.safetensors` | Hugging Face download | `Comfy-Org/Wan-2.1`, gated=false, HEAD 302 | Public Hugging Face |
+| Wan | `loras/Wan2.2/DaSiWa_Wan22_High_Deepthroat_v11.safetensors` | Civitai download | Civitai model 2168276 (DaSiWa Deepthroat blowjob WAN 2.2), version 2441730 High v1.1, exact filename, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `loras/Wan2.2/DaSiWa_Wan22_Low_Deepthroat_v11.safetensors` | Civitai download | Civitai model 2168276 (DaSiWa Deepthroat blowjob WAN 2.2), version 2445044 Low v1.1, exact filename, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `loras/Wan2.2/SmoothXXXAnimation_High.safetensors` | Civitai download | Civitai model 2040641 (SmoothMix Animations WAN 2.2), version 2376136 XXX Animations High, exact filename, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `loras/Wan2.2/SmoothXXXAnimation_Low.safetensors` | Civitai download | Civitai model 2040641 (SmoothMix Animations WAN 2.2), version 2376143 XXX Animations Low, exact filename, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `loras/Wan2.2/cun1l1ngus-I2V-106epoc-high.safetensors` | Civitai download | Civitai model 1954774 (K3NK Cunnilingus Wan2.2 I2V), version 2212384 High Noise v1.0, upstream file `wan22-cunilingus-I2V-106epoc-high.safetensors`, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `loras/Wan2.2/cun1l1ngus-I2V-106epoc--low.safetensors` | Civitai download | Civitai model 1954774 (K3NK Cunnilingus Wan2.2 I2V), version 2212394 Low Noise v1.0, upstream file `wan22-cunilingus-I2V-72epoc-low.safetensors`, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `loras/Wan2.2/Sensual_fingering_v1_high_noise.safetensors` | Civitai download | Civitai model 1952032 (Perfect Fingering Wan 2.2 I2V), version 2209275 HIGH v1.0, exact filename, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Wan | `loras/Wan2.2/Sensual_fingering_v1_low_noise.safetensors` | Civitai download | Civitai model 1952032 (Perfect Fingering Wan 2.2 I2V), version 2209481 LOW v1.0, exact filename, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| MiniMax H3 | `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `diffusion_models/MinimaxH3/dasiwa_minimax_h3_ref2va_v5xs_pruned_graviton_int8_row-wise_convrot_runtime_mixed.safetensors` | Civitai download | Civitai model 2877206, version 3457966, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| MiniMax H3 | `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `text_encoders/qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors` | Hugging Face download | `Momoking/Qwen3-VL-32B-Heretic-MiniMax-H3-NVFP4`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `vae/minimax_h3_video_vae_fp16.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `vae/minimax_h3_video_vae_int8_convrot.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `vae/minimax_h3_audio_vae_fp32.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` | Hugging Face download | `LBH-123-AI/Minimax_h3_latent_Upscaler`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `loras/minimax-h3/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors` | Hugging Face download | `father558/H3-Open-Regenerate-2K-ComfyUI-r128`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `vae/sol_h3_vae.safetensors` | Hugging Face download | `Efficient-Large-Model/Sol-H3-VAE`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `seedvr2/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16.safetensors` | Hugging Face download | `mekrod/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `seedvr2/ema_vae_fp16.safetensors` | Hugging Face download | `numz/SeedVR2_comfyUI`, gated=false, HEAD 302 | Public Hugging Face |
+| Edit | `diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors` | Hugging Face download | `ideogram-ai/Ideogram-4.6-dev-Comfy`, `diffusion_models/ideogram_4.6_int8_convrot.safetensors`, gated=auto, HEAD 401; saved under the Studio filename | Gated Hugging Face (`HF_TOKEN` after accepting terms) |
+| Edit | `vae/flux2-vae.safetensors` | Hugging Face download | `ideogram-ai/Ideogram-4.6-dev-Comfy`, `vae/flux2-vae.safetensors`, gated=auto, HEAD 401 | Gated Hugging Face (`HF_TOKEN` after accepting terms) |
+| Edit | `text_encoders/qwen3-vl-4b-heretic.safetensors` | Hugging Face download | `DreamFast/Qwen3-VL-4b-Heretic-ComfyUI`, gated=false, HEAD 302 | Public Hugging Face |
+| Edit | `text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors` | Hugging Face download | `Aragduhl/Huihui-Qwen3-VL-8B-Instruct-abliterated-comfy`, single-file ComfyUI merge of `huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated`, gated=false, HEAD 302; saved under the Studio filename | Public Hugging Face |
+| LLM | `llm/gemstrike-gemma4.gguf` | Hugging Face download | `UltimateIntent/GemStrike-31B-GGUF`, `GemStrike-31B-Q4_K_M.gguf`, gated=false, HEAD 302; saved as `llm/gemstrike-gemma4.gguf` | Public Hugging Face |
+| LLM | `llm/gemma-4-31B-it-mmproj.gguf` | Hugging Face download | `google/gemma-4-31B-it-qat-q4_0-gguf`, gated=false, HEAD 302 | Public Hugging Face |
 
-**Summary:** none of the shipped manifest entries has a download URL, so none is gated *by the manifest*. Upstream, the Ideogram 4.6 Comfy repo and the Flux2 VAE published with it are gated (`gated: auto`, HTTP 401 without a token). The official Krea 2 Turbo repo is also gated, but the Comfy-Org repack used for `krea2_turbo_fp8_scaled.safetensors` is public. Three exact Civitai files returned HTTP 401 without `CIVITAI_TOKEN`. Custom LoRAs and files with no exact public filename stay manual.
+**Summary:** 43 unique files are downloaded automatically by `scripts/setup_runpod_volume.py` and 1 stays manual (the optional `Krea_Amateur_V4` LoRA). Of the automated files, 2 are gated on Hugging Face and need `HF_TOKEN` after accepting the Ideogram terms, and 13 are Civitai downloads that need `CIVITAI_TOKEN`. Everything else is public Hugging Face.
 
 
 ## 6. Describe prompts (optional)

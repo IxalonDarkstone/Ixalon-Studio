@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Public model checklist for Ixalon Studio. Entries with a url can be downloaded by scripts/setup_runpod_volume.py. Entries with url null must be copied onto the volume manually. The Studio image manifest itself leaves every url null; download URLs here are verified public upstream copies with the same filename.",
+  "note": "Public model checklist for Ixalon Studio. Entries with a url are downloaded by scripts/setup_runpod_volume.py and saved under the Studio filename in target, even when the upstream filename differs. Entries with url null must be copied onto the volume manually. gated marks Hugging Face repos that require accepting terms and HF_TOKEN; auth_required marks Civitai downloads that require CIVITAI_TOKEN.",
   "packs": {
     "krea": {
       "env_flag": "ENABLE_KREA",
@@ -8,8 +8,11 @@
       "files": [
         {
           "target": "diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors",
-          "url": null,
-          "source_hint": "Civitai, or your local ComfyUI models folder: diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors"
+          "url": "https://huggingface.co/sinatra-rd/real-dream-krea-2/resolve/main/krea2-v1-real-dream-nvfp4.safetensors",
+          "source_hint": "Hugging Face sinatra-rd/real-dream-krea-2 (krea2-v1-real-dream-nvfp4.safetensors); saved as diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/sinatra-rd/real-dream-krea-2"
         },
         {
           "target": "diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors",
@@ -63,7 +66,8 @@
         {
           "target": "loras/KreaReal/Krea_Amateur_V4.safetensors",
           "url": null,
-          "source_hint": "Civitai / local loras/KreaReal/Krea_Amateur_V4.safetensors"
+          "source_hint": "Optional: disabled (off) LoRA slot in the Convert/Restyle Stage 1 LoRA stack. Original Civitai page (Aesthetic Amateur Photo Krea V4, model 689192) now returns 404. Copy your own loras/KreaReal/Krea_Amateur_V4.safetensors if you want to enable that slot.",
+          "optional": true
         },
         {
           "target": "loras/Krea/snofs_krea_v1_6.safetensors",
@@ -72,11 +76,6 @@
           "host": "huggingface",
           "gated": false,
           "terms_url": "https://huggingface.co/Ashen3/SNOFS"
-        },
-        {
-          "target": "loras/Krea/ixkrea_v3.safetensors",
-          "url": null,
-          "source_hint": "Custom Ixalon LoRA (local loras/Krea/ixkrea_v3.safetensors)"
         },
         {
           "target": "loras/Krea/krea2_identity_edit_v1_2.safetensors",
@@ -107,17 +106,15 @@
     },
     "anima": {
       "env_flag": "ENABLE_ANIMA",
-      "description": "Anima v2 base & realistic UNETs, Anima text encoder, VAE, and Ixalon style LoRAs",
+      "description": "Anima DaSiWa Obsidian Archives v2 UNET, Anima text encoder, and VAE",
       "files": [
         {
           "target": "diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors",
-          "url": null,
-          "source_hint": "Civitai / local diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors"
-        },
-        {
-          "target": "diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors",
-          "url": null,
-          "source_hint": "Civitai / local diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors"
+          "url": "https://huggingface.co/darksidewalker/DaSiWa-Anima/resolve/main/Non-Distilled/dasiwaAnima_obsidianArchivesV2-bf16.safetensors",
+          "source_hint": "Hugging Face darksidewalker/DaSiWa-Anima (Non-Distilled/dasiwaAnima_obsidianArchivesV2-bf16.safetensors); saved as diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/darksidewalker/DaSiWa-Anima"
         },
         {
           "target": "text_encoders/anima_baseV10_txt.safetensors",
@@ -134,27 +131,30 @@
           "host": "huggingface",
           "gated": false,
           "terms_url": "https://huggingface.co/Comfy-Org/Krea-2"
-        },
-        {
-          "target": "loras/AnimaMine/ix_anima_v2.safetensors",
-          "url": null,
-          "source_hint": "Custom Ixalon LoRA (local loras/AnimaMine/ix_anima_v2.safetensors)"
         }
       ]
     },
     "wan": {
       "env_flag": "ENABLE_WAN",
-      "description": "Wan 2.2 I2V high/low UNETs, UMT5-XXL text encoder, Wan 2.1 VAE, and motion LoRAs",
+      "description": "Wan 2.2 I2V SnatchKiss v11 high/low UNETs, UMT5-XXL text encoder, Wan 2.1 VAE, and Wan motion LoRAs (SmoothXXX, DaSiWa Deepthroat, Cunnilingus, Sensual Fingering)",
       "files": [
         {
           "target": "diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors",
-          "url": null,
-          "source_hint": "Civitai / local diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors"
+          "url": "https://civitai.com/api/download/models/2953474",
+          "source_hint": "Civitai model 1981116, version 2953474 (DaSiWa WAN 2.2 I2V 14B Lightspeed, SnatchKiss High v11, primary fp8 file); saved as diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1981116"
         },
         {
           "target": "diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors",
-          "url": null,
-          "source_hint": "Civitai / local diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors"
+          "url": "https://civitai.com/api/download/models/2953485",
+          "source_hint": "Civitai model 1981116, version 2953485 (DaSiWa WAN 2.2 I2V 14B Lightspeed, SnatchKiss Low v11, primary fp8 file); saved as diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1981116"
         },
         {
           "target": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
@@ -174,19 +174,81 @@
         },
         {
           "target": "loras/Wan2.2/DaSiWa_Wan22_High_Deepthroat_v11.safetensors",
-          "url": null,
-          "source_hint": "Civitai / local loras/Wan2.2/DaSiWa_Wan22_High_Deepthroat_v11.safetensors"
+          "url": "https://civitai.com/api/download/models/2441730",
+          "source_hint": "Civitai model 2168276, version 2441730 (DaSiWa Deepthroat blowjob WAN 2.2, High v1.1); saved as loras/Wan2.2/DaSiWa_Wan22_High_Deepthroat_v11.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2168276"
         },
         {
           "target": "loras/Wan2.2/DaSiWa_Wan22_Low_Deepthroat_v11.safetensors",
-          "url": null,
-          "source_hint": "Civitai / local loras/Wan2.2/DaSiWa_Wan22_Low_Deepthroat_v11.safetensors"
+          "url": "https://civitai.com/api/download/models/2445044",
+          "source_hint": "Civitai model 2168276, version 2445044 (DaSiWa Deepthroat blowjob WAN 2.2, Low v1.1); saved as loras/Wan2.2/DaSiWa_Wan22_Low_Deepthroat_v11.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2168276"
+        },
+        {
+          "target": "loras/Wan2.2/SmoothXXXAnimation_High.safetensors",
+          "url": "https://civitai.com/api/download/models/2376136",
+          "source_hint": "Civitai model 2040641, version 2376136 (SmoothMix Animations WAN 2.2, XXX Animations High); saved as loras/Wan2.2/SmoothXXXAnimation_High.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2040641"
+        },
+        {
+          "target": "loras/Wan2.2/SmoothXXXAnimation_Low.safetensors",
+          "url": "https://civitai.com/api/download/models/2376143",
+          "source_hint": "Civitai model 2040641, version 2376143 (SmoothMix Animations WAN 2.2, XXX Animations Low); saved as loras/Wan2.2/SmoothXXXAnimation_Low.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2040641"
+        },
+        {
+          "target": "loras/Wan2.2/cun1l1ngus-I2V-106epoc-high.safetensors",
+          "url": "https://civitai.com/api/download/models/2212384",
+          "source_hint": "Civitai model 1954774, version 2212384 (K3NK Cunnilingus Wan2.2 I2V, High Noise v1.0); upstream filename wan22-cunilingus-I2V-106epoc-high.safetensors; saved as loras/Wan2.2/cun1l1ngus-I2V-106epoc-high.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1954774"
+        },
+        {
+          "target": "loras/Wan2.2/cun1l1ngus-I2V-106epoc--low.safetensors",
+          "url": "https://civitai.com/api/download/models/2212394",
+          "source_hint": "Civitai model 1954774, version 2212394 (K3NK Cunnilingus Wan2.2 I2V, Low Noise v1.0); upstream filename wan22-cunilingus-I2V-72epoc-low.safetensors; saved as loras/Wan2.2/cun1l1ngus-I2V-106epoc--low.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1954774"
+        },
+        {
+          "target": "loras/Wan2.2/Sensual_fingering_v1_high_noise.safetensors",
+          "url": "https://civitai.com/api/download/models/2209275",
+          "source_hint": "Civitai model 1952032, version 2209275 (Perfect Fingering Wan 2.2 I2V, HIGH v1.0); saved as loras/Wan2.2/Sensual_fingering_v1_high_noise.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1952032"
+        },
+        {
+          "target": "loras/Wan2.2/Sensual_fingering_v1_low_noise.safetensors",
+          "url": "https://civitai.com/api/download/models/2209481",
+          "source_hint": "Civitai model 1952032, version 2209481 (Perfect Fingering Wan 2.2 I2V, LOW v1.0); saved as loras/Wan2.2/Sensual_fingering_v1_low_noise.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1952032"
         }
       ]
     },
     "mmh3": {
       "env_flag": "ENABLE_MMH3",
-      "description": "MiniMax H3 I2V + Ref2VA Character Swap UNETs, Qwen3-VL 32B encoders, video/audio VAEs, SeC & Depth models",
+      "description": "MiniMax H3 I2V UNET, Qwen3-VL 32B encoders, and video/audio VAEs",
       "files": [
         {
           "target": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
@@ -244,19 +306,6 @@
           "host": "huggingface",
           "gated": false,
           "terms_url": "https://huggingface.co/Comfy-Org/MiniMax-H3"
-        },
-        {
-          "target": "sec/SeC-4B-fp16.safetensors",
-          "url": null,
-          "source_hint": "SeC segmentation model (character_swap.api.json)"
-        },
-        {
-          "target": "video_depth_anything/video_depth_anything_vits.pth",
-          "url": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small/resolve/main/video_depth_anything_vits.pth",
-          "source_hint": "VideoDepthAnything ViT-S weights (character_swap.api.json)",
-          "host": "huggingface",
-          "gated": false,
-          "terms_url": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small"
         }
       ]
     },
@@ -312,13 +361,19 @@
       "files": [
         {
           "target": "diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors",
-          "url": null,
-          "source_hint": "Your local ComfyUI models folder: diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors"
+          "url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/diffusion_models/ideogram_4.6_int8_convrot.safetensors",
+          "source_hint": "Gated Hugging Face ideogram-ai/Ideogram-4.6-dev-Comfy (diffusion_models/ideogram_4.6_int8_convrot.safetensors). Accept the terms, then download with HF_TOKEN; saved as diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors",
+          "host": "huggingface",
+          "gated": true,
+          "terms_url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy"
         },
         {
           "target": "vae/flux2-vae.safetensors",
-          "url": null,
-          "source_hint": "Your local ComfyUI models folder: vae/flux2-vae.safetensors"
+          "url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/resolve/main/vae/flux2-vae.safetensors",
+          "source_hint": "Gated Hugging Face ideogram-ai/Ideogram-4.6-dev-Comfy (vae/flux2-vae.safetensors). Accept the terms, then download with HF_TOKEN",
+          "host": "huggingface",
+          "gated": true,
+          "terms_url": "https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy"
         },
         {
           "target": "text_encoders/qwen3-vl-4b-heretic.safetensors",
@@ -330,8 +385,11 @@
         },
         {
           "target": "text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors",
-          "url": null,
-          "source_hint": "Your local ComfyUI models folder: text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors"
+          "url": "https://huggingface.co/Aragduhl/Huihui-Qwen3-VL-8B-Instruct-abliterated-comfy/resolve/main/Huihui-Qwen3-VL-8B-Instruct-abliterated.safetensors",
+          "source_hint": "Hugging Face Aragduhl/Huihui-Qwen3-VL-8B-Instruct-abliterated-comfy (Huihui-Qwen3-VL-8B-Instruct-abliterated.safetensors, single-file ComfyUI merge of huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated); saved as text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Aragduhl/Huihui-Qwen3-VL-8B-Instruct-abliterated-comfy"
         }
       ]
     },
@@ -341,8 +399,11 @@
       "files": [
         {
           "target": "llm/gemstrike-gemma4.gguf",
-          "url": null,
-          "source_hint": "Place your local GemStrike Gemma 4 GGUF here or set LLAMA_MODEL_PATH to its path under /workspace/models/llm/"
+          "url": "https://huggingface.co/UltimateIntent/GemStrike-31B-GGUF/resolve/main/GemStrike-31B-Q4_K_M.gguf",
+          "source_hint": "Hugging Face UltimateIntent/GemStrike-31B-GGUF (GemStrike-31B-Q4_K_M.gguf); saved as llm/gemstrike-gemma4.gguf. For another quant, place it here or set LLAMA_MODEL_PATH",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/UltimateIntent/GemStrike-31B-GGUF"
         },
         {
           "target": "llm/gemma-4-31B-it-mmproj.gguf",

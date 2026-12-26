@@ -7,10 +7,13 @@ Examples:
   python3 setup_runpod_volume.py --workspace /workspace --all
   python3 setup_runpod_volume.py --workspace /workspace --group krea --dry-run
   python3 setup_runpod_volume.py --workspace /tmp/test-runpod-vol --all --dry-run
+  HF_TOKEN=hf_xxx CIVITAI_TOKEN=xxx python3 setup_runpod_volume.py --workspace /workspace --all
+  python3 setup_runpod_volume.py --workspace /workspace --all --hf-token hf_xxx --civitai-token xxx
 """
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
 import shutil
@@ -43,8 +46,6 @@ MODEL_SUBDIRS = [
     "sams",
     "seedvr2",
     "flashvsr",
-    "video_depth_anything",
-    "sec",
     "llm",
 ]
 
@@ -172,14 +173,22 @@ def with_civitai_token(url: str, token: str) -> str:
     return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(query), parts.fragment))
 
 
+def hf_token() -> str:
+    return (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+
+
+def civitai_token() -> str:
+    return (os.environ.get("CIVITAI_TOKEN") or "").strip()
+
+
 def auth_headers(url: str) -> dict[str, str]:
     headers = {"User-Agent": "ixalon-studio-volume-setup/1.0"}
     if is_hf(url):
-        tok = (os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN") or "").strip()
+        tok = hf_token()
         if tok:
             headers["Authorization"] = f"Bearer {tok}"
     elif is_civitai(url):
-        tok = (os.environ.get("CIVITAI_TOKEN") or "").strip()
+        tok = civitai_token()
         if tok:
             headers["Authorization"] = f"Bearer {tok}"
     return headers
@@ -273,7 +282,7 @@ def download_file(item: dict, url: str, dest: Path, timeout: int) -> None:
     headers = auth_headers(url)
     fetch_url = url
     if is_civitai(url):
-        fetch_url = with_civitai_token(url, (os.environ.get("CIVITAI_TOKEN") or "").strip())
+        fetch_url = with_civitai_token(url, civitai_token())
     log(f"[volume] downloading {item.get('target')}")
     # Prefer curl -C - when available; fall back to urllib Range requests.
     if shutil.which("curl"):
@@ -287,6 +296,102 @@ def download_file(item: dict, url: str, dest: Path, timeout: int) -> None:
     if not part.is_file() or part.stat().st_size == 0:
         raise DownloadError("download produced an empty file")
     part.replace(dest)
+
+
+def needs_hf_token(item: dict) -> bool:
+    url = item.get("url")
+    return bool(url) and bool(item.get("gated")) and is_hf(str(url))
+
+
+def needs_civitai_token(item: dict) -> bool:
+    url = item.get("url")
+    return bool(url) and bool(item.get("auth_required")) and is_civitai(str(url))
+
+
+def selected_entries(manifest: dict, packs: list[str]) -> list[dict]:
+    out: list[dict] = []
+    seen: set[str] = set()
+    packs_map = manifest.get("packs") or {}
+    for pack in packs:
+        for item in (packs_map.get(pack) or {}).get("files") or []:
+            rel = str(item.get("target") or "").replace("\\", "/").lstrip("/")
+            if rel in seen:
+                continue
+            seen.add(rel)
+            out.append(item)
+    return out
+
+
+def preflight_auth(manifest: dict, packs: list[str], workspace: Path, dry_run: bool) -> None:
+    """Warn about gated Hugging Face and Civitai entries whose token is missing.
+
+    Prints the terms pages to accept first and how to supply tokens. On an
+    interactive terminal (and not during --dry-run) offers a hidden prompt for
+    each missing token. Token values are never printed.
+    """
+    entries = selected_entries(manifest, packs)
+
+    def missing_file(item: dict) -> bool:
+        rel = str(item.get("target") or "").replace("\\", "/").lstrip("/")
+        dest = workspace / "models" / rel
+        return not (dest.is_file() and dest.stat().st_size > 0)
+
+    hf_items = [i for i in entries if needs_hf_token(i) and missing_file(i)]
+    civ_items = [i for i in entries if needs_civitai_token(i) and missing_file(i)]
+    need_hf = bool(hf_items) and not hf_token()
+    need_civ = bool(civ_items) and not civitai_token()
+    if not need_hf and not need_civ:
+        if hf_items:
+            log(f"[volume] HF_TOKEN is set; {len(hf_items)} gated Hugging Face file(s) will use it.")
+        if civ_items:
+            log(f"[volume] CIVITAI_TOKEN is set; {len(civ_items)} Civitai file(s) will use it.")
+        return
+
+    log("")
+    log("[volume] ===== Pre-flight Gated / Auth Checklist =====")
+    if need_hf:
+        log("[volume] Gated Hugging Face files need HF_TOKEN, and the terms must be accepted first:")
+        for terms in sorted({terms_url_for(i, str(i["url"])) for i in hf_items}):
+            log(f"[volume]   1. Sign in and accept the terms at {terms}")
+        for i in hf_items:
+            log(f"[volume]      - {i['target']}")
+        log("[volume]   2. Create a read token at https://huggingface.co/settings/tokens")
+    if need_civ:
+        log("[volume] Civitai files need CIVITAI_TOKEN (Civitai requires a signed-in download):")
+        for terms in sorted({terms_url_for(i, str(i["url"])) for i in civ_items}):
+            log(f"[volume]   - {terms}")
+        log("[volume]   Create an API key at https://civitai.com/user/account (API Keys section).")
+    log("[volume] Pass the keys either way:")
+    env_bits = " ".join(x for x, need in (("HF_TOKEN=...", need_hf), ("CIVITAI_TOKEN=...", need_civ)) if need)
+    flag_bits = " ".join(x for x, need in (("--hf-token ...", need_hf), ("--civitai-token ...", need_civ)) if need)
+    log(f"[volume]   {env_bits} python3 setup_runpod_volume.py --workspace {workspace} --all")
+    log(f"[volume]   python3 setup_runpod_volume.py --workspace {workspace} --all {flag_bits}")
+
+    interactive = sys.stdin.isatty() and not dry_run
+    if interactive:
+        if need_hf:
+            try:
+                value = getpass.getpass("Hugging Face token (input hidden, Enter to skip): ").strip()
+            except (EOFError, KeyboardInterrupt):
+                value = ""
+            if value:
+                os.environ["HF_TOKEN"] = value
+                need_hf = False
+                log("[volume] HF_TOKEN received.")
+        if need_civ:
+            try:
+                value = getpass.getpass("Civitai API key (input hidden, Enter to skip): ").strip()
+            except (EOFError, KeyboardInterrupt):
+                value = ""
+            if value:
+                os.environ["CIVITAI_TOKEN"] = value
+                need_civ = False
+                log("[volume] CIVITAI_TOKEN received.")
+    if need_hf or need_civ:
+        missing = " and ".join(x for x, need in (("HF_TOKEN", need_hf), ("CIVITAI_TOKEN", need_civ)) if need)
+        log(f"[volume] Continuing without {missing}. Public files still download; files that need the missing key will fail with HTTP 401/403 and can be retried later.")
+    log("[volume] ==============================================")
+    log("")
 
 
 def choose_groups(args: argparse.Namespace) -> list[str]:
@@ -359,6 +464,13 @@ def run(args: argparse.Namespace) -> int:
     log(f"[volume] groups: {', '.join(packs) if packs else 'core (folders only)'}")
     if args.dry_run:
         log("[volume] dry-run: creating folders only, no model downloads")
+
+    if args.hf_token:
+        os.environ["HF_TOKEN"] = args.hf_token.strip()
+    if args.civitai_token:
+        os.environ["CIVITAI_TOKEN"] = args.civitai_token.strip()
+
+    preflight_auth(manifest, packs, workspace, args.dry_run)
 
     create_tree(workspace, manifest)
 
@@ -441,6 +553,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--all", action="store_true", help="Download every pack")
     ap.add_argument("--dry-run", action="store_true", help="Create folders and list actions without downloading")
     ap.add_argument("--timeout", type=int, default=300, help="HTTP timeout in seconds")
+    ap.add_argument("--hf-token", default=None, help="Hugging Face read token for gated repos (default: HF_TOKEN env var)")
+    ap.add_argument("--civitai-token", default=None, help="Civitai API key for Civitai downloads (default: CIVITAI_TOKEN env var)")
     args = ap.parse_args(argv)
     return run(args)
 
