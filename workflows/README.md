@@ -77,12 +77,12 @@ Model folders are relative to `ComfyUI/models/`.
 ### `krea2_generate.api.json`
 - **Nodes:** rgthree-comfy, RES4LYF, Bjornulf_custom_nodes, ComfyUI-DaSiWa-Nodes, save-image-extended-comfyui
 - **Models:** `diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors`, `text_encoders/qwen3vl_4b_fp8_scaled.safetensors`, `vae/qwen_image_vae.safetensors`, `loras/KreaReal/ultra_real_krea2_v3.safetensors` (enabled), other LoRA slots disabled
-- **Watermark:** `DaSiWa_Watermark` expects `favicon-256.png` in ComfyUI's input folder. Provide your own image or bypass the watermark node.
+- **Watermark:** `DaSiWa_Watermark` expects `watermark.png` in ComfyUI's input folder. A small transparent placeholder is included at [`watermark.png`](watermark.png). Replace it with your own transparent logo, keeping the filename `watermark.png`, or bypass the watermark node.
 
 ### `anima_generate.api.json`
 - **Nodes:** rgthree-comfy, RES4LYF, kijai/ComfyUI-KJNodes, ComfyUI-DaSiWa-Nodes, save-image-extended-comfyui
 - **Models:** `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors`, `text_encoders/anima_baseV10_txt.safetensors`, `vae/qwen_image_vae.safetensors`; optional Anima LoRA slot disabled
-- **Watermark:** same `favicon-256.png` note as above
+- **Watermark:** same `watermark.png` note as above
 
 ### `krea2_restyle.api.json`
 - **Nodes:** comfyui-krea2-style-selector, ComfyUI-Krea2TextEncoder, rgthree-comfy, kijai/ComfyUI-KJNodes, ComfyUI-DaSiWa-Nodes, save-image-extended-comfyui

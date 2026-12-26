@@ -334,28 +334,45 @@ flowchart LR
 
 Built with `ffmpeg`, NumPy, and OpenCV inside Studio, not as a ComfyUI graph.
 
+The assembler starts with two slots. **Add slot** below the list adds more slots, with no fixed upper limit of three. Each slot accepts either an image or a video clip. The transition control is inline with the slot: it is the transition from that slot to the next slot, or the transition out when the slot is last. **None** is available.
+
 ```mermaid
-flowchart LR
-    ST["Opening still"] --> HOLD["Hold still<br/>(default 1.2 s)"]
-    C1["Clip 1"]
-    C2["Clip 2"]
-    C3["Clip 3 (optional)"]
-    HOLD --> T1["Transition<br/>ripple (default)"]
-    T1 --> C1
-    C1 --> T2["Transition<br/>zoom dissolve (3 clips)<br/>or circle out (2 clips)"]
-    T2 --> C2
-    C2 --> T3["Transition<br/>circle out"]
-    T3 --> C3
-    C2 --> END{"Ending"}
-    C3 --> END
-    END -- "fade to black" --> E1["Short fade out"]
-    END -- "loop crossfade" --> E2["Crossfade back into the still"]
-    END -- none --> E3["Stop"]
-    E1 --> ENC["ffmpeg encode"]
-    E2 --> ENC
-    E3 --> ENC
+flowchart TB
+    START["Start with 2 slots"] --> SLOTS
+    ADD["Add slot<br/>repeat as needed"] --> SLOTS
+
+    subgraph SLOTS["Ordered slots"]
+        S1["Slot 1<br/>image or video clip"]
+        T1["Inline transition<br/>to the next slot<br/>or None"]
+        S2["Slot 2<br/>image or video clip"]
+        T2["Inline transition<br/>to the next slot,<br/>or transition out if last<br/>or None"]
+        SN["Optional later slots<br/>image or video clip"]
+        TN["Inline transition out<br/>or None"]
+        S1 --> T1 --> S2 --> T2 --> SN --> TN
+    end
+
+    TN --> ENC["ffmpeg encode"]
     ENC --> MP4["MP4"]
     ENC --> WEBP["Looping animated WebP"]
 ```
 
-Available transitions: ripple, circle out, zoom dissolve, crossfade, dip to black, wipe left, wipe right, slide left, and hard cut.
+Available transitions include ripple, circle out, zoom dissolve, crossfade, dip to black, wipe left, wipe right, slide left, hard cut, and None.
+
+## Spice Up Avatar
+
+Spice Up Avatar writes avatar prompts from a card. Krea and Anima are selected separately.
+
+```mermaid
+flowchart LR
+    CARD["SpicyChat card"] --> SEL{"Prompt selectors"}
+    SEL --> KS["Krea SFW"]
+    SEL --> KE["Krea Explicit 1-4"]
+    SEL --> AS["Anima SFW"]
+    SEL --> AE["Anima Explicit 1-4"]
+    KS --> G["Optional per-prompt<br/>scene or action guidance"]
+    KE --> G
+    AS --> G
+    AE --> G
+    G --> W["Local writer LLM"]
+    W --> OUT["Selected avatar prompts"]
+```

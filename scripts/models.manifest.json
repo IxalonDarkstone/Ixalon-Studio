@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "note": "Public model checklist for Ixalon Studio. Entries with a url can be downloaded by scripts/setup_runpod_volume.py. Entries with url null must be copied onto the volume manually. The Studio image manifest itself leaves every url null; download URLs here are verified public upstream copies with the same filename.",
+  "packs": {
+    "krea": {
+      "env_flag": "ENABLE_KREA",
+      "description": "Krea 2 realistic & convert-charswap image generation models, text encoder, VAE, upscaler, and core LoRAs",
+      "files": [
+        {
+          "target": "diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors",
+          "url": null,
+          "source_hint": "Civitai, or your local ComfyUI models folder: diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors"
+        },
+        {
+          "target": "diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+          "source_hint": "Your local ComfyUI models folder: diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/Krea-2"
+        },
+        {
+          "target": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "source_hint": "HuggingFace ComfyUI repackaged / local text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/Krea-2"
+        },
+        {
+          "target": "vae/qwen_image_vae.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+          "source_hint": "HuggingFace ComfyUI repackaged / local vae/qwen_image_vae.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/Krea-2"
+        },
+        {
+          "target": "upscale_models/4x-ClearRealityV1.pth",
+          "url": "https://huggingface.co/Kim2091/ClearRealityV1/resolve/main/4x-ClearRealityV1.pth",
+          "source_hint": "OpenModelDB / local upscale_models/4x-ClearRealityV1.pth",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Kim2091/ClearRealityV1"
+        },
+        {
+          "target": "ultralytics/bbox/face_yolov8m.pt",
+          "url": "https://huggingface.co/Bingsu/adetailer/resolve/main/face_yolov8m.pt",
+          "source_hint": "Ultralytics / Impact-Pack bbox/face_yolov8m.pt",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Bingsu/adetailer"
+        },
+        {
+          "target": "loras/KreaReal/ultra_real_krea2_v3.safetensors",
+          "url": "https://civitai.com/api/download/models/3490007",
+          "source_hint": "Civitai / local loras/KreaReal/ultra_real_krea2_v3.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2462105"
+        },
+        {
+          "target": "loras/KreaReal/Krea_Amateur_V4.safetensors",
+          "url": null,
+          "source_hint": "Civitai / local loras/KreaReal/Krea_Amateur_V4.safetensors"
+        },
+        {
+          "target": "loras/Krea/snofs_krea_v1_6.safetensors",
+          "url": "https://huggingface.co/Ashen3/SNOFS/resolve/main/Krea2/snofs_krea_v1_6.safetensors",
+          "source_hint": "Your local ComfyUI models folder: loras/Krea/snofs_krea_v1_6.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Ashen3/SNOFS"
+        },
+        {
+          "target": "loras/Krea/ixkrea_v3.safetensors",
+          "url": null,
+          "source_hint": "Custom Ixalon LoRA (local loras/Krea/ixkrea_v3.safetensors)"
+        },
+        {
+          "target": "loras/Krea/krea2_identity_edit_v1_2.safetensors",
+          "url": "https://huggingface.co/conradlocke/krea2-identity-edit/resolve/main/krea2_identity_edit_v1_2.safetensors",
+          "source_hint": "Your local ComfyUI models folder: loras/Krea/krea2_identity_edit_v1_2.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/conradlocke/krea2-identity-edit"
+        },
+        {
+          "target": "loras/KreaSlider/krea2filterbypass3.safetensors",
+          "url": "https://huggingface.co/uzumix/krea2filterbypass3.safetensors/resolve/main/krea2filterbypass3.safetensors",
+          "source_hint": "Your local ComfyUI models folder: loras/KreaSlider/krea2filterbypass3.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/uzumix/krea2filterbypass3.safetensors"
+        },
+        {
+          "target": "loras/KreaSlider/age_krea2_loraholic.safetensors",
+          "url": "https://civitai.com/api/download/models/3067659",
+          "source_hint": "Your local ComfyUI models folder: loras/KreaSlider/age_krea2_loraholic.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2533032"
+        }
+      ]
+    },
+    "anima": {
+      "env_flag": "ENABLE_ANIMA",
+      "description": "Anima v2 base & realistic UNETs, Anima text encoder, VAE, and Ixalon style LoRAs",
+      "files": [
+        {
+          "target": "diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors",
+          "url": null,
+          "source_hint": "Civitai / local diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors"
+        },
+        {
+          "target": "diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors",
+          "url": null,
+          "source_hint": "Civitai / local diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors"
+        },
+        {
+          "target": "text_encoders/anima_baseV10_txt.safetensors",
+          "url": "https://huggingface.co/B0rghese/anima_baseV10_txt/resolve/main/anima_baseV10_txt.safetensors",
+          "source_hint": "Your local ComfyUI models folder: text_encoders/anima_baseV10_txt.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/B0rghese/anima_baseV10_txt"
+        },
+        {
+          "target": "vae/qwen_image_vae.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+          "source_hint": "Shared with Krea pack: vae/qwen_image_vae.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/Krea-2"
+        },
+        {
+          "target": "loras/AnimaMine/ix_anima_v2.safetensors",
+          "url": null,
+          "source_hint": "Custom Ixalon LoRA (local loras/AnimaMine/ix_anima_v2.safetensors)"
+        }
+      ]
+    },
+    "wan": {
+      "env_flag": "ENABLE_WAN",
+      "description": "Wan 2.2 I2V high/low UNETs, UMT5-XXL text encoder, Wan 2.1 VAE, and motion LoRAs",
+      "files": [
+        {
+          "target": "diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors",
+          "url": null,
+          "source_hint": "Civitai / local diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors"
+        },
+        {
+          "target": "diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors",
+          "url": null,
+          "source_hint": "Civitai / local diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors"
+        },
+        {
+          "target": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "source_hint": "HuggingFace Comfy-Org/Wan_2.1_ComfyUI_repackaged text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/Wan-2.1"
+        },
+        {
+          "target": "vae/wan_2.1_vae.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/main/split_files/vae/wan_2.1_vae.safetensors",
+          "source_hint": "HuggingFace Comfy-Org/Wan_2.1_ComfyUI_repackaged vae/wan_2.1_vae.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/Wan-2.1"
+        },
+        {
+          "target": "loras/Wan2.2/DaSiWa_Wan22_High_Deepthroat_v11.safetensors",
+          "url": null,
+          "source_hint": "Civitai / local loras/Wan2.2/DaSiWa_Wan22_High_Deepthroat_v11.safetensors"
+        },
+        {
+          "target": "loras/Wan2.2/DaSiWa_Wan22_Low_Deepthroat_v11.safetensors",
+          "url": null,
+          "source_hint": "Civitai / local loras/Wan2.2/DaSiWa_Wan22_Low_Deepthroat_v11.safetensors"
+        }
+      ]
+    },
+    "mmh3": {
+      "env_flag": "ENABLE_MMH3",
+      "description": "MiniMax H3 I2V + Ref2VA Character Swap UNETs, Qwen3-VL 32B encoders, video/audio VAEs, SeC & Depth models",
+      "files": [
+        {
+          "target": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+          "source_hint": "Your local ComfyUI models folder: diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+        },
+        {
+          "target": "diffusion_models/MinimaxH3/dasiwa_minimax_h3_ref2va_v5xs_pruned_graviton_int8_row-wise_convrot_runtime_mixed.safetensors",
+          "url": "https://civitai.com/api/download/models/3457966",
+          "source_hint": "Your local ComfyUI models folder: diffusion_models/MinimaxH3/dasiwa_minimax_h3_ref2va_v5xs_pruned_graviton_int8_row-wise_convrot_runtime_mixed.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2877206"
+        },
+        {
+          "target": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+          "source_hint": "Your local ComfyUI models folder: text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+        },
+        {
+          "target": "text_encoders/qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
+          "url": "https://huggingface.co/Momoking/Qwen3-VL-32B-Heretic-MiniMax-H3-NVFP4/resolve/main/qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
+          "source_hint": "Your local ComfyUI models folder: text_encoders/qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Momoking/Qwen3-VL-32B-Heretic-MiniMax-H3-NVFP4"
+        },
+        {
+          "target": "vae/minimax_h3_video_vae_fp16.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+          "source_hint": "Your local ComfyUI models folder: vae/minimax_h3_video_vae_fp16.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+        },
+        {
+          "target": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+          "source_hint": "Your local ComfyUI models folder: vae/minimax_h3_video_vae_int8_convrot.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+        },
+        {
+          "target": "vae/minimax_h3_audio_vae_fp32.safetensors",
+          "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+          "source_hint": "Your local ComfyUI models folder: vae/minimax_h3_audio_vae_fp32.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+        },
+        {
+          "target": "sec/SeC-4B-fp16.safetensors",
+          "url": null,
+          "source_hint": "SeC segmentation model (character_swap.api.json)"
+        },
+        {
+          "target": "video_depth_anything/video_depth_anything_vits.pth",
+          "url": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small/resolve/main/video_depth_anything_vits.pth",
+          "source_hint": "VideoDepthAnything ViT-S weights (character_swap.api.json)",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/depth-anything/Video-Depth-Anything-Small"
+        }
+      ]
+    },
+    "upscale": {
+      "env_flag": "ENABLE_UPSCALE",
+      "description": "Video upscaling models: Open-H3 Regenerate 2K (latent upscaler, LoRA, Sol-H3-VAE) + SeedVR2 7B FP8",
+      "files": [
+        {
+          "target": "latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+          "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+          "source_hint": "Your local ComfyUI models folder: latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler"
+        },
+        {
+          "target": "loras/minimax-h3/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors",
+          "url": "https://huggingface.co/father558/H3-Open-Regenerate-2K-ComfyUI-r128/resolve/main/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors",
+          "source_hint": "Your local ComfyUI models folder: loras/minimax-h3/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/father558/H3-Open-Regenerate-2K-ComfyUI-r128"
+        },
+        {
+          "target": "vae/sol_h3_vae.safetensors",
+          "url": "https://huggingface.co/Efficient-Large-Model/Sol-H3-VAE/resolve/main/sol_h3_vae.safetensors",
+          "source_hint": "Your local ComfyUI models folder: vae/sol_h3_vae.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Efficient-Large-Model/Sol-H3-VAE"
+        },
+        {
+          "target": "seedvr2/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16.safetensors",
+          "url": "https://huggingface.co/mekrod/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16/resolve/main/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16.safetensors",
+          "source_hint": "HuggingFace SeedVR2 / local seedvr2/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/mekrod/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16"
+        },
+        {
+          "target": "seedvr2/ema_vae_fp16.safetensors",
+          "url": "https://huggingface.co/numz/SeedVR2_comfyUI/resolve/main/ema_vae_fp16.safetensors",
+          "source_hint": "HuggingFace SeedVR2 / local seedvr2/ema_vae_fp16.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/numz/SeedVR2_comfyUI"
+        }
+      ]
+    },
+    "edit": {
+      "env_flag": "ENABLE_EDIT",
+      "description": "Image Edit workflow models (Ideogram 4.6, Flux2 VAE, Qwen3-VL 4B/8B encoders)",
+      "files": [
+        {
+          "target": "diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors",
+          "url": null,
+          "source_hint": "Your local ComfyUI models folder: diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors"
+        },
+        {
+          "target": "vae/flux2-vae.safetensors",
+          "url": null,
+          "source_hint": "Your local ComfyUI models folder: vae/flux2-vae.safetensors"
+        },
+        {
+          "target": "text_encoders/qwen3-vl-4b-heretic.safetensors",
+          "url": "https://huggingface.co/DreamFast/Qwen3-VL-4b-Heretic-ComfyUI/resolve/main/qwen3-vl-4b-heretic.safetensors",
+          "source_hint": "Your local ComfyUI models folder: text_encoders/qwen3-vl-4b-heretic.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/DreamFast/Qwen3-VL-4b-Heretic-ComfyUI"
+        },
+        {
+          "target": "text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors",
+          "url": null,
+          "source_hint": "Your local ComfyUI models folder: text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors"
+        }
+      ]
+    },
+    "llm": {
+      "env_flag": "ENABLE_LLM",
+      "description": "Optional local GGUF weights for llama-server (writer / describer)",
+      "files": [
+        {
+          "target": "llm/gemstrike-gemma4.gguf",
+          "url": null,
+          "source_hint": "Place your local GemStrike Gemma 4 GGUF here or set LLAMA_MODEL_PATH to its path under /workspace/models/llm/"
+        },
+        {
+          "target": "llm/gemma-4-31B-it-mmproj.gguf",
+          "url": "https://huggingface.co/google/gemma-4-31B-it-qat-q4_0-gguf/resolve/main/gemma-4-31B-it-mmproj.gguf",
+          "source_hint": "Gemma 4 31B vision projector (1.20 GB, google/gemma-4-31B-it-qat-q4_0-gguf) for GemStrike Image Describe; or set LLAMA_MMPROJ_PATH under /workspace/models/llm/",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/google/gemma-4-31B-it-qat-q4_0-gguf"
+        }
+      ]
+    }
+  }
+}

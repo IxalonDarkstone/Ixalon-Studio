@@ -117,11 +117,11 @@ flowchart LR
     AN --> WAN["Wan 2.2 I2V<br/>Lightspeed 8-step, SageAttention,<br/>fp8 fast, timeline writer"]
     AN --> H3["MiniMax H3 Animate<br/>SolAttn + SageAttention,<br/>audio, optional upscale"]
     AN --> UP["Video Upscale<br/>Open-H3 Regenerate 2K,<br/>SeedVR2 7B, FlashVSR"]
-    AN --> AV["Avatar Video Assembler<br/>ffmpeg + OpenCV transitions,<br/>MP4 + animated WebP"]
+    AN --> AV["Avatar Video Assembler<br/>2+ image or clip slots,<br/>inline transitions incl. None,<br/>MP4 + animated WebP"]
 
     WR --> IF["IdeaForge / Card Forge<br/>local writer LLM"]
-    WR --> CF["Card Fill / Spec Import<br/>import, fill slots, merge, validate"]
     WR --> SP["Spice Up<br/>targeted card / lorebook rewrite"]
+    WR --> SA["Spice Up Avatar<br/>Krea and Anima SFW / Explicit 1-4<br/>optional per-prompt guidance"]
     WR --> TF["Threadfold<br/>chat export to continuation posts"]
 
     LI --> LZ["Search, feature filters,<br/>date grouping, multi-select ZIP"]
@@ -159,15 +159,15 @@ flowchart LR
 
 **Video Upscale.** Upscales uploaded or Library videos with Open-H3 Regenerate 2K (latent upscale + 3-step refine + Sol-H3-VAE decode), SeedVR2 7B FP8 (1080p or 1440p), or FlashVSR v1.1 (2x or 4x).
 
-**Avatar Video Assembler.** Combines one opening still and 2-3 clips with chosen transitions (ripple, circle out, zoom dissolve, crossfade, dip to black, wipes, slides) and ending (fade to black, loop crossfade, none). Outputs an MP4 and a looping animated WebP.
+**Avatar Video Assembler.** Starts with two slots and has **Add slot** below them, so you can add as many slots as you want. Any slot accepts either an image or a video clip. The transition selector sits inline with the slot: it is the transition between that slot and the next one, or the transition out on the last slot. **None** is a transition option. Outputs an MP4 and a looping animated WebP.
 
 ### Write
 
 All Write tools use the local writer model.
 
-- **IdeaForge / Card Forge**: generate and queue bot ideas, build cards in SpicyChat import JSON format, remix cards, validate card rules.
-- **Card Fill / Spec Import**: leniently import a planning spec (tolerates chat text, code fences, and common JSON mistakes), fill each slot, merge, validate, and save card, review, and lorebook files under `STUDIO_RUNS_DIR`.
+- **IdeaForge / Card Forge**: generate and queue bot ideas, build cards in SpicyChat import JSON format, validate card rules.
 - **Spice Up**: rewrite selected parts of a finished card or lorebook at a chosen intensity, with per-item regenerate and cancel.
+- **Spice Up Avatar**: write avatar prompts from a card with separate selectors for **Krea SFW**, **Krea Explicit 1-4**, **Anima SFW**, and **Anima Explicit 1-4**. Each selected prompt has an optional guidance field for the scene or action you want.
 - **Threadfold**: inspect a chat export and fold it into continuation posts.
 
 ### Library and Settings
@@ -184,5 +184,6 @@ All Write tools use the local writer model.
 | `/workspace/output` | ComfyUI output root |
 | `/workspace/output/studio` | Studio outputs |
 | `/workspace/studio_data` | Settings, Library state, uploads, jobs, bulk batches |
-| `/workspace/studio_data/runs` | Card Fill and Spice Up runs |
+| `/workspace/studio_data/runs` | Spice Up runs |
 | `/workspace/studio_data/prompts` | Describe system prompts |
+| `/workspace/studio_data/watermark.png` | Placeholder or custom watermark image |

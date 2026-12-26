@@ -6,12 +6,16 @@ This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The i
 
 ## 1. Choose a GPU
 
-| GPU VRAM | Recommendation |
-| --- | --- |
-| **24 GB** (for example RTX 4090, L4 is too small for video) | Works for Krea 2 / Anima generation, Restyle, Image Edit, and Wan 2.2 I2V with ComfyUI's normal offloading. Run the local LLM only when needed; a 31B vision GGUF plus its projector competes with diffusion models for VRAM, so expect more model swapping. MiniMax H3 and SeedVR2 upscaling are tight. |
-| **32 GB and up** (RTX 5090, RTX 6000 Ada, L40S, A100 80 GB) | Recommended. Comfortable for MiniMax H3, Open-H3 / SeedVR2 upscaling, and the local 31B writer/vision model. On 32 GB+ pods you can optionally add `--highvram --cache-lru 20` to `COMFY_EXTRA_ARGS`. |
+Use a GPU with **32 GB of VRAM or more**.
 
-These are general sizing guidelines, not benchmark results. Pick at least 32 GB of system RAM where possible.
+| GPU | VRAM | Notes |
+| --- | --- | --- |
+| RTX 5090 | 32 GB | Recommended minimum. Comfortable for MiniMax H3, Open-H3 / SeedVR2 upscaling, and the local 31B writer/vision model. |
+| RTX Pro 4500 / RTX Pro 6000 | 32 GB and up | Same 32 GB+ recommendation. |
+| L40S | 48 GB | More headroom for video models plus the local LLM. |
+| A100 | 80 GB | Most headroom. |
+
+On 32 GB+ pods you can optionally add `--highvram --cache-lru 20` to `COMFY_EXTRA_ARGS`. These are general sizing guidelines, not benchmark results. Pick at least 32 GB of system RAM where possible.
 
 ## 2. Create a Network Volume
 
@@ -37,13 +41,61 @@ These are general sizing guidelines, not benchmark results. Pick at least 32 GB 
 │   └── studio/
 ├── studio_data/             # Studio settings, Library index, uploads, jobs
 │   ├── prompts/             # your describe_*.txt system prompts (DESCRIBE_PROMPT_DIR)
-│   └── runs/                # Card Fill and Spice Up runs (STUDIO_RUNS_DIR)
+│   ├── runs/                # Spice Up runs (STUDIO_RUNS_DIR)
+│   └── watermark.png        # placeholder watermark; replace with your own transparent PNG
 └── extra_custom_nodes/      # optional: extra custom node folders linked at startup
 ```
 
 Studio creates `models`, `output`, `output/studio`, `studio_data`, `studio_data/runs`, and `studio_data/prompts` on first boot if they are missing.
 
-## 4. Copy models
+## 4. Populate the Network Volume
+
+Run the bootstrap script on a pod that has the Network Volume mounted at `/workspace`. It uses only the Python 3 standard library.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/setup_runpod_volume.py -o setup_runpod_volume.py
+curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/models.manifest.json -o models.manifest.json
+python3 setup_runpod_volume.py --workspace /workspace --all
+```
+
+Or clone this repository and use the wrapper:
+
+```bash
+git clone https://github.com/IxalonDarkstone/Ixalon-Studio.git
+cd Ixalon-Studio
+bash scripts/setup_runpod_volume.sh --workspace /workspace --all
+```
+
+What it does:
+
+- Creates the `/workspace` tree used by `start.sh`: `models/` (including `checkpoints`, `diffusion_models`, `text_encoders`, `vae`, `loras`, `upscale_models`, `clip_vision`, `llm`, and the other ComfyUI model folders), `output/`, `output/studio/`, `studio_data/runs/`, `studio_data/prompts/`, `studio_data/outputs/`, and `extra_custom_nodes/`.
+- Downloads manifest entries that have a URL. Downloads resume with `curl -C -` when curl is installed, otherwise with HTTP Range requests. Existing non-empty files are skipped. Progress is printed.
+- Sends `HF_TOKEN` as a Bearer token for Hugging Face URLs, and `CIVITAI_TOKEN` as a Bearer token and `token` query parameter for Civitai URLs.
+- If a download returns HTTP 401 or 403, prints the model page where you accept terms or sign in, and tells you which token to set.
+- Writes `/workspace/studio_data/watermark.png` if it is missing: a small transparent placeholder with diagonal `WATERMARK` text. Replace it with your own transparent PNG.
+- Tells you to put `describe_krea.txt`, `describe_krea-real.txt`, and `describe_anima.txt` in `/workspace/studio_data/prompts/`.
+
+Useful flags:
+
+| Flag | Meaning |
+| --- | --- |
+| `--workspace /workspace` | Volume root. Default `/workspace`. |
+| `--all` | Every model pack. |
+| `--group` with `core`, `krea`, `anima`, `wan`, `h3`, `upscale`, `edit`, `llm`, or `all` | Limit downloads to one or more packs. `core` creates folders only. Comma-separated values are allowed. |
+| `--dry-run` | Create the folder tree and list downloads without fetching model files. |
+| `--manifest PATH` | Use a different manifest. Default is `models.manifest.json` next to the script. |
+
+With no `--group` and no `--all`, an interactive terminal asks which groups to download. If stdin is not a terminal, the script selects all groups.
+
+Preview first:
+
+```bash
+python3 setup_runpod_volume.py --workspace /workspace --all --dry-run
+```
+
+Files marked `[manual]` have no download URL. Copy those from your own model store into the printed path under `/workspace/models/`.
+
+## 5. Copy any remaining models
 
 Upload the model files you need into `/workspace/models/`, keeping the subfolders. You can use `runpodctl`, an S3-compatible client for Network Volumes, or a temporary pod with the volume attached.
 
@@ -69,18 +121,76 @@ It reports which files are present and which are missing. Files without a downlo
 
 Respect each model author's license when downloading and using weights.
 
-## 5. Describe prompts (optional)
+### Model gating audit
+
+The Studio image manifest (`docker/models.manifest.json`) sets `url` to `null` for **every** entry. The image therefore does not download models by itself; those files are manual until a URL is supplied.
+
+The public script manifest adds verified upstream URLs only when the remote filename matches the Studio filename. Live checks on December 26, 2026:
+
+- Hugging Face model API `gated` field, plus an unauthenticated `HEAD` of the resolve URL. `302` means the file redirected to the CDN without a token. `401` means the download needs login or accepted terms.
+- Civitai download URLs checked with an unauthenticated `HEAD`.
+
+| Pack | File | Shipped manifest | Upstream check | Result |
+| --- | --- | --- | --- | --- |
+| Krea | `diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors` | `url: null` | No exact public filename found. A similarly named ungated file exists on `sinatra-rd/real-dream-krea-2` (`krea2-v1-real-dream-nvfp4.safetensors`). | Manual |
+| Krea | `diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors` | `url: null` | `Comfy-Org/Krea-2`, gated=false, HEAD 302. Official `krea/Krea-2-Turbo` is gated=auto and HEAD 401, but the Comfy-Org repack is public. | Public Hugging Face |
+| Krea | `text_encoders/qwen3vl_4b_fp8_scaled.safetensors` | `url: null` | `Comfy-Org/Krea-2`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `vae/qwen_image_vae.safetensors` | `url: null` | `Comfy-Org/Krea-2`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `upscale_models/4x-ClearRealityV1.pth` | `url: null` | `Kim2091/ClearRealityV1`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `ultralytics/bbox/face_yolov8m.pt` | `url: null` | `Bingsu/adetailer`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `loras/KreaReal/ultra_real_krea2_v3.safetensors` | `url: null` | Civitai model 2462105, version 3490007, unauthenticated HEAD 401 | Civitai, token or login required |
+| Krea | `loras/KreaReal/Krea_Amateur_V4.safetensors` | `url: null` | No exact public filename found | Manual |
+| Krea | `loras/Krea/snofs_krea_v1_6.safetensors` | `url: null` | `Ashen3/SNOFS`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `loras/Krea/ixkrea_v3.safetensors` | `url: null` | Custom LoRA, no public URL | Manual |
+| Krea | `loras/Krea/krea2_identity_edit_v1_2.safetensors` | `url: null` | `conradlocke/krea2-identity-edit`, gated=false, HEAD 302. Civitai copy also returned 307 without a token. | Public Hugging Face |
+| Krea | `loras/KreaSlider/krea2filterbypass3.safetensors` | `url: null` | `uzumix/krea2filterbypass3.safetensors`, gated=false, HEAD 302 | Public Hugging Face |
+| Krea | `loras/KreaSlider/age_krea2_loraholic.safetensors` | `url: null` | Civitai model 2533032, version 3067659, unauthenticated HEAD 401 | Civitai, token or login required |
+| Anima | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors` | `url: null` | Civitai and `darksidewalker/DaSiWa-Anima` publish related files under different names (`...obsidianArchivesV2-bf16`). No exact filename match. | Manual |
+| Anima | `diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors` | `url: null` | No exact public filename found | Manual |
+| Anima | `text_encoders/anima_baseV10_txt.safetensors` | `url: null` | `B0rghese/anima_baseV10_txt`, gated=false, HEAD 302 | Public Hugging Face |
+| Anima | `vae/qwen_image_vae.safetensors` | `url: null` | Same public file as the Krea pack | Public Hugging Face |
+| Anima | `loras/AnimaMine/ix_anima_v2.safetensors` | `url: null` | Custom LoRA, no public URL | Manual |
+| Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors` | `url: null` | Civitai lists a related TrueVision fp8 filename, not this exact file | Manual |
+| Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors` | `url: null` | Same as the high-noise file | Manual |
+| Wan | `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` | `url: null` | `Comfy-Org/Wan-2.1`, gated=false, HEAD 302 | Public Hugging Face |
+| Wan | `vae/wan_2.1_vae.safetensors` | `url: null` | `Comfy-Org/Wan-2.1`, gated=false, HEAD 302 | Public Hugging Face |
+| Wan | optional Wan motion LoRAs in `loras/Wan2.2/` | `url: null` | No exact public download confirmed | Manual |
+| MiniMax H3 | `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | DaSiWa MiniMax H3 Ref2VA file | `url: null` | Civitai model 2877206, version 3457966, unauthenticated HEAD 401 | Civitai, token or login required |
+| MiniMax H3 | `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `text_encoders/qwen3vl_32b_heretic_minimax_h3_nvfp4.safetensors` | `url: null` | `Momoking/Qwen3-VL-32B-Heretic-MiniMax-H3-NVFP4`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `vae/minimax_h3_video_vae_fp16.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `vae/minimax_h3_video_vae_int8_convrot.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `vae/minimax_h3_audio_vae_fp32.safetensors` | `url: null` | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `sec/SeC-4B-fp16.safetensors` | `url: null` | `OpenIXCLab/SeC-4B` is gated=false, but it stores sharded weights, not this single filename | Manual |
+| MiniMax H3 | `video_depth_anything/video_depth_anything_vits.pth` | `url: null` | `depth-anything/Video-Depth-Anything-Small`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` | `url: null` | `LBH-123-AI/Minimax_h3_latent_Upscaler`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `loras/minimax-h3/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors` | `url: null` | `father558/H3-Open-Regenerate-2K-ComfyUI-r128`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `vae/sol_h3_vae.safetensors` | `url: null` | `Efficient-Large-Model/Sol-H3-VAE`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `seedvr2/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16.safetensors` | `url: null` | `mekrod/seedvr2_ema_7b_fp8_e4m3fn_mixed_block35_fp16`, gated=false, HEAD 302 | Public Hugging Face |
+| Upscale | `seedvr2/ema_vae_fp16.safetensors` | `url: null` | `numz/SeedVR2_comfyUI`, gated=false, HEAD 302 | Public Hugging Face |
+| Edit | `diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors` | `url: null` | Official `ideogram-ai/Ideogram-4.6-dev-Comfy` is gated=auto and HEAD 401. Its file is named `ideogram_4.6_int8_convrot.safetensors`. | Gated upstream; place manually or download after accepting terms and renaming |
+| Edit | `vae/flux2-vae.safetensors` | `url: null` | Present in gated `ideogram-ai/Ideogram-4.6-dev-Comfy` (HEAD 401). `black-forest-labs/FLUX.2-dev` is gated=auto. No ungated exact `flux2-vae.safetensors` download succeeded. | Gated upstream; manual |
+| Edit | `text_encoders/qwen3-vl-4b-heretic.safetensors` | `url: null` | `DreamFast/Qwen3-VL-4b-Heretic-ComfyUI`, gated=false, HEAD 302 | Public Hugging Face |
+| Edit | `text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors` | `url: null` | Related ungated Comfy file is named `Huihui-Qwen3-VL-8B-Instruct-abliterated.safetensors` | Manual unless you rename a matching download |
+| LLM | `llm/gemstrike-gemma4.gguf` | `url: null` | `UltimateIntent/GemStrike-31B-GGUF` is gated=false, but files use names such as `GemStrike-31B-Q4_K_M.gguf` | Manual; place your GemStrike GGUF under this name or set `LLAMA_MODEL_PATH` |
+| LLM | `llm/gemma-4-31B-it-mmproj.gguf` | `url: null` | `google/gemma-4-31B-it-qat-q4_0-gguf`, gated=false, HEAD 302 | Public Hugging Face |
+
+**Summary:** none of the shipped manifest entries has a download URL, so none is gated *by the manifest*. Upstream, the Ideogram 4.6 Comfy repo and the Flux2 VAE published with it are gated (`gated: auto`, HTTP 401 without a token). The official Krea 2 Turbo repo is also gated, but the Comfy-Org repack used for `krea2_turbo_fp8_scaled.safetensors` is public. Three exact Civitai files returned HTTP 401 without `CIVITAI_TOKEN`. Custom LoRAs and files with no exact public filename stay manual.
+
+
+## 6. Describe prompts (optional)
 
 The bundled Describe prompts are placeholders. To use your own, put `describe_krea.txt`, `describe_krea-real.txt`, and/or `describe_anima.txt` in `/workspace/studio_data/prompts/`. If none are found, the container log shows a warning and Describe falls back to the placeholders.
 
-## 6. Environment variables
+## 7. Environment variables
 
 | Variable | Template default | Purpose |
 | --- | --- | --- |
 | `STUDIO_AUTH_DISABLED` | `1` | `1` turns off Studio's built-in login. Keep it `1` only when access to the pod URL is restricted to you; set `0` together with `STUDIO_REQUIRE_EMAIL` when Studio sits behind an authenticating reverse proxy. |
 | `START_LLAMA_SERVER` | `auto` | `auto` starts the in-container `llama-swap` / `llama-server` when a GGUF exists under `/workspace/models/llm`. `1` forces it on, `0` disables it (use an external LLM via `LLM_BASE_URL`). |
 | `DESCRIBE_PROMPT_DIR` | `/workspace/studio_data/prompts` | Folder holding your Describe system prompts. |
-| `STUDIO_RUNS_DIR` | `/workspace/studio_data/runs` | Folder for Card Fill and Spice Up runs, kept on the volume across restarts. |
+| `STUDIO_RUNS_DIR` | `/workspace/studio_data/runs` | Folder for Spice Up runs, kept on the volume across restarts. |
 | `COMFY_EXTRA_ARGS` | empty | Extra ComfyUI flags, for example `--highvram --cache-lru 20` on 32 GB+ pods. |
 | `LLAMA_EXTRA_ARGS` | empty | Extra `llama-server` flags. |
 | `STUDIO_DATA_DIR` | `/workspace/studio_data` | Studio settings and data. |
@@ -88,9 +198,9 @@ The bundled Describe prompts are placeholders. To use your own, put `describe_kr
 | `COMFY_OUTPUT_DIR` / `STUDIO_OUTPUT_DIR` | `/workspace/output` / `/workspace/output/studio` | Output folders. |
 | `STUDIO_DISABLE_CHARACTER_SWAP` | `1` | Character Swap is not included in the public image; leave this at `1`. |
 | `ENABLE_*` | `0` | Optional startup model manifest checks per pack. |
-| `HF_TOKEN` / `CIVITAI_TOKEN` | empty | Optional tokens used only if you add download URLs to the manifest. Never logged. |
+| `HF_TOKEN` / `CIVITAI_TOKEN` | empty | Optional tokens for the volume bootstrap script. `HF_TOKEN` is sent as a Bearer token for Hugging Face. `CIVITAI_TOKEN` is sent for Civitai downloads. Never logged. |
 
-## 7. Launch from the template
+## 8. Launch from the template
 
 1. Open **[Deploy on RunPod](RUNPOD_TEMPLATE_URL_HERE)**, or create a template manually with:
    - **Container Image:** `ghcr.io/ixalondarkstone/ixalon-studio:latest`
@@ -103,7 +213,7 @@ The bundled Describe prompts are placeholders. To use your own, put `describe_kr
 
 Each service is supervised: if ComfyUI or `llama-swap` exits unexpectedly it is restarted with a short backoff instead of stopping the whole container.
 
-## 8. Open Studio
+## 9. Open Studio
 
 Open the pod's HTTP service for port 8790:
 
@@ -113,7 +223,7 @@ https://<pod-id>-8790.proxy.runpod.net
 
 The RunPod proxy URL is reachable by anyone who knows it unless you restrict access. Treat the pod ID as sensitive, and stop or terminate pods you are not using.
 
-## 9. Post-boot verification checklist
+## 10. Post-boot verification checklist
 
 - [ ] `https://<pod-id>-8790.proxy.runpod.net/api/health` returns `{"ok":true}`.
 - [ ] `/api/status` shows ComfyUI up, and VRAM totals match the GPU.

@@ -24,7 +24,7 @@ It is built for creators who want one consistent interface over several ComfyUI 
 [![Deploy on RunPod](https://img.shields.io/badge/Deploy%20on-RunPod-673ab7?style=for-the-badge)](RUNPOD_TEMPLATE_URL_HERE)
 
 1. Create a RunPod **Network Volume** (150 GB or more) in the region you will launch pods in.
-2. Copy your model files into `/workspace/models/` on that volume (see the checklist in [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md)).
+2. Populate the volume with the bootstrap script (folders, public model downloads, and a placeholder `watermark.png`). See [Network Volume bootstrap](docs/DEPLOY_RUNPOD.md#4-populate-the-network-volume). Use a GPU with **32 GB of VRAM or more** (RTX 5090 32 GB, RTX Pro 4500/6000, L40S 48 GB, or A100 80 GB).
 3. Launch a pod from the template: **[Deploy on RunPod](RUNPOD_TEMPLATE_URL_HERE)** and attach the Network Volume at `/workspace`.
 4. Open `https://<pod-id>-8790.proxy.runpod.net`.
 
@@ -38,8 +38,8 @@ New to RunPod? [Sign up for RunPod](RUNPOD_REFERRAL_URL_HERE).
 
 - **Create**: Krea 2 and Anima Turbo image generation with optional watermark, local VLM image describing (Krea 2 / Anima prompt styles, optional inventory pass), prompt tools, and bulk describing with one-click batch render.
 - **Edit**: Restyle with the Krea2 Style Selector, Ideogram 4.6 image editing, Krea 2 character sheets, and two-stage Convert (style conversion plus optional likeness transfer).
-- **Animate**: Wan 2.2 image-to-video (8-step Lightspeed, SageAttention), MiniMax H3 image-to-video with optional high-quality upscale, standalone video upscaling, extend and stitch, and an avatar video assembler that outputs MP4 plus animated WebP.
-- **Write**: IdeaForge, Card Forge, Card Fill from an imported spec, Spice Up, and Threadfold, all on the local writer model.
+- **Animate**: Wan 2.2 image-to-video (8-step Lightspeed, SageAttention), MiniMax H3 image-to-video with optional high-quality upscale, standalone video upscaling, extend and stitch, and an avatar video assembler with two or more image/clip slots, inline transitions (including None), and MP4 plus animated WebP output.
+- **Write**: IdeaForge, Card Forge, Spice Up, and Threadfold, all on the local writer model. Spice Up Avatar can request Krea and Anima avatar prompts separately, with optional per-prompt scene guidance.
 - **Library and Settings**: searchable, date-grouped Library with multi-select ZIP download; watermark, model override, and settings export/import; live VRAM readout and a header **Free VRAM** button that unloads both ComfyUI and the LLM.
 
 Character Swap is not part of the public image and is not documented here.
@@ -108,16 +108,28 @@ Only port **8790** (Studio) is published. ComfyUI (`8188`) and the LLM server (`
 | Animate | **Wan 2.2 I2V** | Animate a still with Wan 2.2 | Two-stage high/low noise sampling over 8 steps, 81 frames at 16 fps, 2x output scale, MP4 | Wan 2.2 I2V 14B Lightspeed high/low (fp8 fast), UMT5-XXL fp8, Wan 2.1 VAE, SageAttention (KJNodes), RES4LYF chain samplers, DaSiWa Enhanced Video Combine |
 | Animate | **MiniMax H3 Animate** | Animate a still with MiniMax H3, with audio | 6-step H3 I2V at 768 px, 124 frames at 24 fps, optional inline upscale | MiniMax H3 FL2VA int8, Qwen3-VL 32B encoder, H3 video/audio VAEs, H3 turbo LoRA, SolAttn + SageAttention |
 | Animate | **Video Upscale** | Upscale uploaded or Library videos | Open-H3 Regenerate 2K latent upscale + 3-step refine, SeedVR2 7B to 1080p/1440p, or FlashVSR 2x/4x | H3 latent upscaler 3D conv, Open-H3 Regenerate 2K LoRA, Sol-H3-VAE, SeedVR2 7B FP8, FlashVSR v1.1 |
-| Animate | **Avatar Video Assembler** | Build a short looping avatar video | One opening still + 2-3 clips joined with selectable transitions and ending | `ffmpeg`, NumPy, OpenCV (ripple, circle out, zoom dissolve, crossfade, dip to black, wipes, slides) |
-| Write | **IdeaForge / Card Forge** | Brainstorm and build character cards | Generates ideas, queues them, builds or remixes cards in SpicyChat import JSON format, validates card rules | Local writer LLM (GemStrike) |
-| Write | **Card Fill / Spec Import** | Fill a planned card spec | Leniently imports a spec, fills each slot with the local writer, merges, and validates; saves card, review, and lorebook files | Local writer LLM, spec schema, validator |
+| Animate | **Avatar Video Assembler** | Build a short looping avatar video | Starts with 2 slots and can add more. Any slot accepts an image or a video clip. Each slot has an inline transition selector for the join to the next slot, or the transition out on the last slot, including None | `ffmpeg`, NumPy, OpenCV (ripple, circle out, zoom dissolve, crossfade, dip to black, wipes, slides, none) |
+| Write | **IdeaForge / Card Forge** | Brainstorm and build character cards | Generates ideas, queues them, builds cards in SpicyChat import JSON format, validates card rules | Local writer LLM (GemStrike) |
 | Write | **Spice Up** | Polish a finished card or lorebook | Rewrites selected greeting, personality, or lorebook entries at a chosen intensity, with per-item regenerate | Local writer LLM |
+| Write | **Spice Up Avatar** | Write avatar and scene prompts from a card | Separate selectors for Krea SFW, Krea Explicit 1-4, Anima SFW, and Anima Explicit 1-4. Each selected prompt can take optional scene or action guidance | Local writer LLM |
 | Write | **Threadfold** | Continue a long chat in a new session | Folds a chat export into continuation posts | Local writer LLM |
 | Library | **Library** | Find and export outputs | Search, filter by feature, group by date, multi-select **ZIP download** | FastAPI, ZIP streaming |
 | Settings | **Settings** | Configure Studio | Connections (ComfyUI, LLM provider), workflow model overrides, Krea/Anima Style Editor, watermark image/opacity/position, **settings export/import bundle** | JSON settings in `/workspace/studio_data` |
 | Header | **VRAM telemetry and Free VRAM** | See and reclaim GPU memory | Live VRAM used/total and LLM status refreshed every 15 s; **Free VRAM** unloads ComfyUI and `llama-swap` models | ComfyUI `/system_stats` and `/free`, `llama-swap` unload |
 
 ---
+
+## Network Volume bootstrap
+
+On a pod with the Network Volume mounted at `/workspace`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/setup_runpod_volume.py -o setup_runpod_volume.py
+curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/models.manifest.json -o models.manifest.json
+python3 setup_runpod_volume.py --workspace /workspace --all
+```
+
+The script is stdlib-only Python 3. It creates the volume folders, downloads models that have a verified public URL, lists files you must copy yourself, and writes a transparent placeholder `watermark.png`. Details and the model gating audit are in [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md).
 
 ## Get the files
 
@@ -130,7 +142,7 @@ cd Ixalon-Studio
 
 | Document | Contents |
 | --- | --- |
-| [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md) | RunPod deployment: GPU sizing, Network Volume layout, model checklist, environment variables, launch, verification |
+| [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md) | RunPod deployment: 32 GB+ GPU sizing, Network Volume bootstrap script, model gating audit, environment variables, launch, verification |
 | [docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md) | Local GPU Docker Compose: NVIDIA Container Toolkit, `.env.docker`, localhost-only ports, optional Tailscale HTTPS sidecar, studio-only mode |
 | [docs/ARCHITECTURE_AND_FEATURES.md](docs/ARCHITECTURE_AND_FEATURES.md) | Process supervision, VRAM lifecycle and handoff, feature map with the tech stack behind each feature |
 | [docs/WORKFLOW_DIAGRAMS.md](docs/WORKFLOW_DIAGRAMS.md) | Flow diagrams for every image, video, describe, and avatar pipeline |

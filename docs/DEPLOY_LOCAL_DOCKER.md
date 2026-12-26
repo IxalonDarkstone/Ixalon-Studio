@@ -4,7 +4,7 @@ Run the all-in-one GPU image on your own NVIDIA workstation with Docker Compose,
 
 ## Requirements
 
-- NVIDIA GPU with a recent driver (CUDA 12.8 capable for RTX 40/50 series).
+- NVIDIA GPU with a recent driver (CUDA 12.8 capable for RTX 40/50 series). For the full Studio stack, including MiniMax H3, video upscaling, and the local 31B writer/vision model, use **32 GB of VRAM or more** (RTX 5090 32 GB, RTX Pro 4500/6000, L40S 48 GB, or A100 80 GB).
 - Docker Engine (Linux) or Docker Desktop with the WSL2 backend (Windows).
 - **NVIDIA Container Toolkit** so containers can use the GPU. Verify with:
 
