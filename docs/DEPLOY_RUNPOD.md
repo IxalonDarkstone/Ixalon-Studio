@@ -169,7 +169,6 @@ Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safe
 | Krea | `upscale_models/4x-ClearRealityV1.pth` | Hugging Face download | `Kim2091/ClearRealityV1`, gated=false, HEAD 302 | Public Hugging Face |
 | Krea | `ultralytics/bbox/face_yolov8m.pt` | Hugging Face download | `Bingsu/adetailer`, gated=false, HEAD 302 | Public Hugging Face |
 | Krea | `loras/KreaReal/ultra_real_krea2_v3.safetensors` | Civitai download | Civitai model 2462105, version 3490007, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
-| Krea | `loras/KreaReal/Krea_Amateur_V4.safetensors` | `url: null` | Optional disabled LoRA slot in Convert/Restyle. The original Civitai page (model 689192) returns 404. | Manual (optional) |
 | Krea | `loras/Krea/snofs_krea_v1_6.safetensors` | Hugging Face download | `Ashen3/SNOFS`, gated=false, HEAD 302 | Public Hugging Face |
 | Krea | `loras/Krea/krea2_identity_edit_v1_2.safetensors` | Hugging Face download | `conradlocke/krea2-identity-edit`, gated=false, HEAD 302 | Public Hugging Face |
 | Krea | `loras/KreaSlider/krea2filterbypass3.safetensors` | Hugging Face download | `uzumix/krea2filterbypass3.safetensors`, gated=false, HEAD 302 | Public Hugging Face |
@@ -207,7 +206,7 @@ Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safe
 | LLM | `llm/gemstrike-gemma4.gguf` | Hugging Face download | `UltimateIntent/GemStrike-31B-GGUF`, `GemStrike-31B-Q4_K_M.gguf`, gated=false, HEAD 302; saved as `llm/gemstrike-gemma4.gguf` | Public Hugging Face |
 | LLM | `llm/gemma-4-31B-it-mmproj.gguf` | Hugging Face download | `google/gemma-4-31B-it-qat-q4_0-gguf`, gated=false, HEAD 302 | Public Hugging Face |
 
-**Summary:** 43 unique files are downloaded automatically by `scripts/setup_runpod_volume.py` and 1 stays manual (the optional `Krea_Amateur_V4` LoRA). Of the automated files, 2 are gated on Hugging Face and need `HF_TOKEN` after accepting the Ideogram terms, and 13 are Civitai downloads that need `CIVITAI_TOKEN`. Everything else is public Hugging Face.
+**Summary:** All 43 unique model files are downloaded automatically by `scripts/setup_runpod_volume.py` (0 manual downloads). Of those, 2 are gated on Hugging Face and need `HF_TOKEN` after accepting the Ideogram terms, and 13 are Civitai downloads that need `CIVITAI_TOKEN`. Everything else is public Hugging Face.
 
 
 ## 6. Describe prompts (optional)
