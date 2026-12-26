@@ -1,0 +1,71 @@
+{
+  "1": {
+    "class_type": "LoadVideo",
+    "inputs": {
+      "file": "source.mp4"
+    },
+    "_meta": {
+      "title": "Source video"
+    }
+  },
+  "2": {
+    "class_type": "GetVideoComponents",
+    "inputs": {
+      "video": [
+        "1",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Frames / audio / fps"
+    }
+  },
+  "3": {
+    "class_type": "FlashVSRNode",
+    "inputs": {
+      "frames": [
+        "2",
+        0
+      ],
+      "model": "FlashVSR-v1.1",
+      "mode": "tiny",
+      "scale": 2,
+      "tiled_vae": false,
+      "tiled_dit": false,
+      "unload_dit": false,
+      "seed": 0
+    },
+    "_meta": {
+      "title": "FlashVSR v1.1"
+    }
+  },
+  "30": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "images": [
+        "3",
+        0
+      ],
+      "fps": [
+        "2",
+        2
+      ],
+      "audio": [
+        "2",
+        1
+      ]
+    }
+  },
+  "31": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": [
+        "30",
+        0
+      ],
+      "filename_prefix": "studio_upscale/up",
+      "format": "auto",
+      "codec": "auto"
+    }
+  }
+}

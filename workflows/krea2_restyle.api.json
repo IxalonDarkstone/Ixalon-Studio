@@ -1,0 +1,298 @@
+{
+  "3": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "2",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "8": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "80",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ConditioningZeroOut"
+    }
+  },
+  "10": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": [
+        "85",
+        1
+      ],
+      "height": [
+        "85",
+        2
+      ],
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "EmptyLatentImage"
+    }
+  },
+  "13": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "CLIPLoader"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "Wan2_1_VAE_bf16.safetensors"
+    },
+    "_meta": {
+      "title": "VAELoader"
+    }
+  },
+  "2": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 991244747638738,
+      "steps": 9,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "beta",
+      "denoise": 1,
+      "model": [
+        "63",
+        0
+      ],
+      "positive": [
+        "80",
+        0
+      ],
+      "negative": [
+        "8",
+        0
+      ],
+      "latent_image": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "63": {
+    "class_type": "Power Lora Loader (rgthree)",
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "84",
+        2
+      ],
+      "lora_1": {
+        "on": false,
+        "lora": "KreaReal/Krea_Amateur_V4.safetensors",
+        "strength": 1
+      },
+      "lora_2": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 0.7
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "KreaSlider/krea2filterbypass3.safetensors",
+        "strength": 1
+      },
+      "lora_4": {
+        "on": false,
+        "lora": "KreaSlider/age_krea2_loraholic.safetensors",
+        "strength": 2
+      }
+    },
+    "_meta": {
+      "title": "Stage 1 Style LoRA Stack (shared with Stage 1B)"
+    }
+  },
+  "44": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "source.png"
+    },
+    "_meta": {
+      "title": "Source Image"
+    }
+  },
+  "75": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Krea/krea2_turbo_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "UNETLoader"
+    }
+  },
+  "80": {
+    "class_type": "TextEncodeKrea2",
+    "inputs": {
+      "prompt": [
+        "84",
+        0
+      ],
+      "vision_megapixels": 1,
+      "mask_padding": 0,
+      "vision_position": "before prompt",
+      "print_prompt": false,
+      "clip": [
+        "13",
+        0
+      ],
+      "image1": [
+        "85",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1 Style Convert Prompt (shared with Stage 1B)"
+    }
+  },
+  "82": {
+    "class_type": "DaSiWa_Watermark",
+    "inputs": {
+      "images": [
+        "83",
+        0
+      ],
+      "watermark_path": "favicon-256.png",
+      "position": "top-left",
+      "scale": 0.07,
+      "resampling": "bicubic",
+      "transparency": 0.5,
+      "rotation": 0,
+      "padding_x": 20,
+      "padding_y": 20,
+      "optical_padding": false,
+      "optical_strength": 0.4,
+      "random_switches": 3,
+      "fade": false,
+      "fade_margin": 0.1,
+      "randomize_position": false,
+      "random_seed": 0
+    },
+    "_meta": {
+      "title": "Watermark (favicon-256.png)"
+    }
+  },
+  "83": {
+    "class_type": "ImageScaleBy",
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 2,
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageScaleBy"
+    }
+  },
+  "84": {
+    "class_type": "Krea2StyleSelector",
+    "inputs": {
+      "style": "Honey Select 2",
+      "enable_style_lora": true,
+      "enable_style_reference": true,
+      "lora_strength_override": 0,
+      "extra_prompt": "A cinematic studio portrait of a traveler in warm evening light",
+      "model": [
+        "75",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1 Style Selector (shared with Stage 1B)"
+    }
+  },
+  "85": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "gpu",
+      "image": [
+        "44",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "324": {
+    "class_type": "SaveImageExtended",
+    "inputs": {
+      "filename_prefix": "convert",
+      "filename_keys": "",
+      "foldername_prefix": "studio/",
+      "foldername_keys": "",
+      "delimiter": "-",
+      "save_job_data": "disabled",
+      "job_data_per_image": false,
+      "job_custom_text": "",
+      "save_metadata": true,
+      "counter_digits": 4,
+      "counter_position": "last",
+      "one_counter_per_folder": true,
+      "image_preview": true,
+      "output_ext": ".png",
+      "quality": 75,
+      "images": [
+        "333",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Convert"
+    }
+  },
+  "333": {
+    "class_type": "LazySwitchKJ",
+    "inputs": {
+      "switch": true,
+      "on_false": [
+        "83",
+        0
+      ],
+      "on_true": [
+        "82",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Watermark Switch"
+    }
+  }
+}

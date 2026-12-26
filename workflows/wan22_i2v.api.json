@@ -1,0 +1,445 @@
+{
+  "2": {
+    "inputs": {
+      "image": "source.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "20": {
+    "inputs": {
+      "eta": 0,
+      "sampler_name": "linear/euler",
+      "steps_to_run": 3,
+      "cfg": 1,
+      "sampler_mode": "resample",
+      "bongmath": true,
+      "model": [
+        "104",
+        0
+      ],
+      "positive": [
+        "108",
+        0
+      ],
+      "negative": [
+        "108",
+        1
+      ],
+      "latent_image": [
+        "107",
+        0
+      ]
+    },
+    "class_type": "ClownsharkChainsampler_Beta",
+    "_meta": {
+      "title": "ClownsharkChainsampler",
+      "cnr_id": "RES4LYF",
+      "ver": "cb2c312d979b3ab4aaca97a3b70f892f4be554f4"
+    }
+  },
+  "30": {
+    "inputs": {
+      "eta": 0.5,
+      "sampler_name": "linear/euler",
+      "steps_to_run": -1,
+      "cfg": 1,
+      "sampler_mode": "resample",
+      "bongmath": true,
+      "model": [
+        "105",
+        0
+      ],
+      "positive": [
+        "108",
+        0
+      ],
+      "negative": [
+        "108",
+        1
+      ],
+      "latent_image": [
+        "20",
+        0
+      ]
+    },
+    "class_type": "ClownsharkChainsampler_Beta",
+    "_meta": {
+      "title": "ClownsharkChainsampler",
+      "cnr_id": "RES4LYF",
+      "ver": "cb2c312d979b3ab4aaca97a3b70f892f4be554f4"
+    }
+  },
+  "40": {
+    "inputs": {
+      "value": [
+        "30",
+        0
+      ],
+      "FreeVramState": "{\"mode\":\"all\",\"gc\":true,\"everyRun\":false,\"useThreshold\":false,\"thresholdGb\":8}"
+    },
+    "class_type": "PixaromaFreeVram",
+    "_meta": {
+      "title": "Free VRAM Pixaroma",
+      "cnr_id": "comfyui-pixaroma",
+      "ver": "1.4.257"
+    }
+  },
+  "42": {
+    "inputs": {
+      "frame_rate": 16,
+      "codec": "H.264",
+      "container": "MP4",
+      "bit_depth": "Auto",
+      "quality": 20,
+      "log_level": "Standard",
+      "pingpong": false,
+      "save_metadata": true,
+      "filename_prefix": "WAN/%date:yyyy-MM-dd%/%date:hhmmss%_OG",
+      "save_output": true,
+      "pass_frames": false,
+      "crop_to_audio": false,
+      "audio_codec": "Auto",
+      "audio_bitrate": "64k",
+      "save_first_frame": false,
+      "save_last_frame": true,
+      "free_memory_if_needed": "",
+      "images": [
+        "113",
+        0
+      ]
+    },
+    "class_type": "DaSiWa_EnhancedVideoCombine",
+    "_meta": {
+      "title": "DaSiWa Enhanced Video Combine",
+      "cnr_id": "ComfyUI-DaSiWa-Nodes",
+      "ver": "d90dd88f299a311fed72c3c97d1e54a51ecbb934"
+    }
+  },
+  "72": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 1
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "98",
+        0
+      ],
+      "clip": [
+        "99",
+        0
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)",
+      "cnr_id": "rgthree-comfy",
+      "ver": "1.0.2610300006"
+    }
+  },
+  "73": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 1
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "97",
+        0
+      ],
+      "clip": [
+        "99",
+        0
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)",
+      "cnr_id": "rgthree-comfy",
+      "ver": "1.0.2610300006"
+    }
+  },
+  "97": {
+    "inputs": {
+      "shift": 8,
+      "model": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingSD3",
+    "_meta": {
+      "title": "ModelSamplingSD3",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "98": {
+    "inputs": {
+      "shift": 8,
+      "model": [
+        "102",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingSD3",
+    "_meta": {
+      "title": "ModelSamplingSD3",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "99": {
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "100": {
+    "inputs": {
+      "text": "The traveler turns toward the camera as a light breeze moves their coat, slow cinematic camera push-in, warm evening light.",
+      "clip": [
+        "73",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "101": {
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "102": {
+    "inputs": {
+      "unet_name": "WAN2.2/DasiwaWAN22I2V14BLightspeed_High.safetensors",
+      "weight_dtype": "fp8_e4m3fn_fast"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "103": {
+    "inputs": {
+      "unet_name": "WAN2.2/DasiwaWAN22I2V14BLightspeed_Low.safetensors",
+      "weight_dtype": "fp8_e4m3fn_fast"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "104": {
+    "inputs": {
+      "sage_attention": "auto",
+      "allow_compile": false,
+      "model": [
+        "72",
+        0
+      ]
+    },
+    "class_type": "PathchSageAttentionKJ",
+    "_meta": {
+      "title": "Patch Sage Attention KJ",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "70701d2a11d4797cf52733290ed0b6b5037148d9"
+    }
+  },
+  "105": {
+    "inputs": {
+      "sage_attention": "auto",
+      "allow_compile": false,
+      "model": [
+        "73",
+        0
+      ]
+    },
+    "class_type": "PathchSageAttentionKJ",
+    "_meta": {
+      "title": "Patch Sage Attention KJ",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "70701d2a11d4797cf52733290ed0b6b5037148d9"
+    }
+  },
+  "106": {
+    "inputs": {
+      "samples": [
+        "30",
+        0
+      ],
+      "vae": [
+        "101",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "107": {
+    "inputs": {
+      "eta": 0.5,
+      "sampler_name": "linear/euler",
+      "scheduler": "beta",
+      "steps": 8,
+      "steps_to_run": 1,
+      "denoise": 1,
+      "cfg": 2.5,
+      "seed": 0,
+      "sampler_mode": "standard",
+      "bongmath": true,
+      "model": [
+        "104",
+        0
+      ],
+      "positive": [
+        "108",
+        0
+      ],
+      "negative": [
+        "108",
+        1
+      ],
+      "latent_image": [
+        "108",
+        2
+      ]
+    },
+    "class_type": "ClownsharKSampler_Beta",
+    "_meta": {
+      "title": "ClownsharKSampler",
+      "cnr_id": "RES4LYF",
+      "ver": "cb2c312d979b3ab4aaca97a3b70f892f4be554f4"
+    }
+  },
+  "108": {
+    "inputs": {
+      "width": [
+        "110",
+        1
+      ],
+      "height": [
+        "110",
+        2
+      ],
+      "length": 81,
+      "batch_size": 1,
+      "positive": [
+        "100",
+        0
+      ],
+      "negative": [
+        "109",
+        0
+      ],
+      "vae": [
+        "101",
+        0
+      ],
+      "start_image": [
+        "110",
+        0
+      ]
+    },
+    "class_type": "WanFirstLastFrameToVideo",
+    "_meta": {
+      "title": "WanFirstLastFrameToVideo",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "109": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "73",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "110": {
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "cpu",
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "ImageResizeKJv2",
+    "_meta": {
+      "title": "Resize Image v2",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "70701d2a11d4797cf52733290ed0b6b5037148d9"
+    }
+  },
+  "113": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 2,
+      "image": [
+        "106",
+        0
+      ]
+    },
+    "class_type": "ImageScaleBy",
+    "_meta": {
+      "title": "Upscale Image By",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  }
+}

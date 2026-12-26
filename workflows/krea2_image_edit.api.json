@@ -1,0 +1,484 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "ideogram-4.6-dev-INT8-ConvRot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "2": {
+    "inputs": {
+      "clip_name": "qwen3-vl-8b-instruct-abliterated.safetensors",
+      "type": "ideogram4",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "3": {
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "4": {
+    "inputs": {
+      "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+      "strength_model": 0,
+      "strength_clip": 1,
+      "model": [
+        "94",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "LoraLoader",
+    "_meta": {
+      "title": "Magic prompt LoRA (text encoder only)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "5": {
+    "inputs": {
+      "value": "Change the background to a quiet library at dusk, keep the traveler and the warm lighting."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Edit Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "6": {
+    "inputs": {
+      "value": true
+    },
+    "class_type": "PrimitiveBoolean",
+    "_meta": {
+      "title": "Magic prompt (rewrite the prompt into a caption)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "7": {
+    "inputs": {
+      "prompt": [
+        "5",
+        0
+      ],
+      "seed": 42,
+      "max_length": 8192,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8,
+      "clip": [
+        "4",
+        1
+      ],
+      "width": [
+        "60",
+        0
+      ],
+      "height": [
+        "60",
+        1
+      ],
+      "images.image1": [
+        "97",
+        0
+      ]
+    },
+    "class_type": "Ideogram46MagicPrompt",
+    "_meta": {
+      "title": "Ideogram 4.6 Magic Prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "8": {
+    "inputs": {
+      "switch": [
+        "6",
+        0
+      ],
+      "on_false": [
+        "5",
+        0
+      ],
+      "on_true": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "ComfySwitchNode",
+    "_meta": {
+      "title": "Use the magic prompt caption",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "9": {
+    "inputs": {
+      "text": [
+        "52",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (no LoRA)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "10": {
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "class_type": "KSamplerSelect",
+    "_meta": {
+      "title": "KSamplerSelect",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "11": {
+    "inputs": {
+      "noise_seed": 42
+    },
+    "class_type": "RandomNoise",
+    "_meta": {
+      "title": "RandomNoise",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "12": {
+    "inputs": {
+      "model": [
+        "94",
+        0
+      ],
+      "conditioning": [
+        "59",
+        0
+      ]
+    },
+    "class_type": "BasicGuider",
+    "_meta": {
+      "title": "Basic Guider",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "13": {
+    "inputs": {
+      "noise": [
+        "11",
+        0
+      ],
+      "guider": [
+        "12",
+        0
+      ],
+      "sampler": [
+        "10",
+        0
+      ],
+      "sigmas": [
+        "15",
+        0
+      ],
+      "latent_image": [
+        "59",
+        2
+      ]
+    },
+    "class_type": "SamplerCustomAdvanced",
+    "_meta": {
+      "title": "SamplerCustomAdvanced",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "14": {
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "15": {
+    "inputs": {
+      "steps": 12,
+      "width": [
+        "60",
+        0
+      ],
+      "height": [
+        "60",
+        1
+      ],
+      "mu": 1.3,
+      "std": 2.3,
+      "alpha": 0.3
+    },
+    "class_type": "Ideogram4Scheduler",
+    "_meta": {
+      "title": "Ideogram 4 Scheduler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "18": {
+    "inputs": {
+      "filename_prefix": "ideogram_4_6_image_edit",
+      "images": [
+        "98",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "52": {
+    "inputs": {
+      "source": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "PreviewAny",
+    "_meta": {
+      "title": "Preview as Text",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "55": {
+    "inputs": {
+      "image": "source.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "56": {
+    "inputs": {
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos",
+      "input": [
+        "97",
+        0
+      ]
+    },
+    "class_type": "ResizeImageMaskNode",
+    "_meta": {
+      "title": "Resize Image/Mask",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "59": {
+    "inputs": {
+      "resolution": "keep resolution",
+      "positive": [
+        "9",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "images.image0": [
+        "56",
+        0
+      ]
+    },
+    "class_type": "ReferenceMultiLatent",
+    "_meta": {
+      "title": "Set Reference Multi Latent",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "60": {
+    "inputs": {
+      "image": [
+        "56",
+        0
+      ]
+    },
+    "class_type": "GetImageSize",
+    "_meta": {
+      "title": "Get Image Size",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "61": {
+    "inputs": {
+      "change_threshold": 15,
+      "blur": 8,
+      "feather": 60,
+      "shade_match": true,
+      "image": [
+        "14",
+        0
+      ],
+      "reference": [
+        "97",
+        0
+      ]
+    },
+    "class_type": "Ideogram46Snapback",
+    "_meta": {
+      "title": "Ideogram 4.6 Snapback",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "90": {
+    "inputs": {
+      "lora_name": "ID46dev_NB3_000001400.safetensors",
+      "strength_model": 1,
+      "model": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "94": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 1
+      },
+      "lora_2": {
+        "on": false,
+        "lora": "ideogram/2step.safetensors",
+        "strength": 1
+      },
+      "lora_3": {
+        "on": true,
+        "lora": "ideogram/Realism_Engine_Ideogram_4_6_V1.safetensors",
+        "strength": 1
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "90",
+        0
+      ]
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)",
+      "cnr_id": "rgthree-comfy",
+      "ver": "1.0.2612152349"
+    }
+  },
+  "97": {
+    "inputs": {
+      "width": 2048,
+      "height": 2048,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "gpu",
+      "image": [
+        "139",
+        0
+      ]
+    },
+    "class_type": "ImageResizeKJv2",
+    "_meta": {
+      "title": "Resize Image v2",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db"
+    }
+  },
+  "98": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 2,
+      "image": [
+        "61",
+        0
+      ]
+    },
+    "class_type": "ImageScaleBy",
+    "_meta": {
+      "title": "Upscale Image By",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "139": {
+    "inputs": {
+      "boolean": true,
+      "on_true": [
+        "55",
+        0
+      ]
+    },
+    "class_type": "Switch image [Crystools]",
+    "_meta": {
+      "title": "🪛 Switch image",
+      "cnr_id": "ComfyUI-Crystools",
+      "ver": "1.27.4"
+    }
+  }
+}

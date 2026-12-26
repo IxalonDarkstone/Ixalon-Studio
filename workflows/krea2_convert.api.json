@@ -1,0 +1,953 @@
+{
+  "3": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "2",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "8": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "80",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ConditioningZeroOut"
+    }
+  },
+  "10": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": [
+        "85",
+        1
+      ],
+      "height": [
+        "85",
+        2
+      ],
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "EmptyLatentImage"
+    }
+  },
+  "11": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "85",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1 Source VAEEncode (img2img)"
+    }
+  },
+  "13": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "CLIPLoader"
+    }
+  },
+  "4": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "Wan2_1_VAE_bf16.safetensors"
+    },
+    "_meta": {
+      "title": "VAELoader"
+    }
+  },
+  "2": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 991244747638738,
+      "steps": 9,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "beta",
+      "denoise": 1,
+      "model": [
+        "63",
+        0
+      ],
+      "positive": [
+        "80",
+        0
+      ],
+      "negative": [
+        "8",
+        0
+      ],
+      "latent_image": [
+        "10",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "63": {
+    "class_type": "Power Lora Loader (rgthree)",
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "84",
+        2
+      ],
+      "lora_1": {
+        "on": false,
+        "lora": "KreaReal/Krea_Amateur_V4.safetensors",
+        "strength": 1
+      },
+      "lora_2": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 0.7
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "KreaSlider/krea2filterbypass3.safetensors",
+        "strength": 1
+      },
+      "lora_4": {
+        "on": false,
+        "lora": "KreaSlider/age_krea2_loraholic.safetensors",
+        "strength": 2
+      }
+    },
+    "_meta": {
+      "title": "Stage 1 Style LoRA Stack (shared with Stage 1B)"
+    }
+  },
+  "44": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "source.png"
+    },
+    "_meta": {
+      "title": "Source Image"
+    }
+  },
+  "75": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Krea/krea2_turbo_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "UNETLoader"
+    }
+  },
+  "80": {
+    "class_type": "TextEncodeKrea2",
+    "inputs": {
+      "prompt": [
+        "84",
+        0
+      ],
+      "vision_megapixels": 1,
+      "mask_padding": 0,
+      "vision_position": "before prompt",
+      "print_prompt": false,
+      "clip": [
+        "13",
+        0
+      ],
+      "image1": [
+        "85",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1 Style Convert Prompt (shared with Stage 1B)"
+    }
+  },
+  "82": {
+    "class_type": "DaSiWa_Watermark",
+    "inputs": {
+      "images": [
+        "331",
+        0
+      ],
+      "watermark_path": "favicon-256.png",
+      "position": "top-left",
+      "scale": 0.07,
+      "resampling": "bicubic",
+      "transparency": 0.5,
+      "rotation": 0,
+      "padding_x": 20,
+      "padding_y": 20,
+      "optical_padding": false,
+      "optical_strength": 0.4,
+      "random_switches": 3,
+      "fade": false,
+      "fade_margin": 0.1,
+      "randomize_position": false,
+      "random_seed": 0
+    },
+    "_meta": {
+      "title": "Watermark (favicon-256.png)"
+    }
+  },
+  "83": {
+    "class_type": "ImageScaleBy",
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 2,
+      "image": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageScaleBy"
+    }
+  },
+  "84": {
+    "class_type": "Krea2StyleSelector",
+    "inputs": {
+      "style": "Honey Select 2",
+      "enable_style_lora": true,
+      "enable_style_reference": true,
+      "lora_strength_override": 0,
+      "extra_prompt": "A cinematic studio portrait of a traveler in warm evening light",
+      "model": [
+        "75",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1 Style Selector (shared with Stage 1B)"
+    }
+  },
+  "85": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "gpu",
+      "image": [
+        "44",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageResizeKJv2"
+    }
+  },
+  "200": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "likeness.png"
+    },
+    "_meta": {
+      "title": "Character Likeness (identity ref)"
+    }
+  },
+  "201": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "bbox/face_yolov8m.pt"
+    },
+    "_meta": {
+      "title": "Face Detector (bbox)"
+    }
+  },
+  "202": {
+    "class_type": "BboxDetectorSEGS",
+    "_meta": {
+      "title": "Detect Face (threshold 0.3)"
+    },
+    "inputs": {
+      "threshold": 0.3,
+      "dilation": 10,
+      "crop_factor": 1.0,
+      "drop_size": 10,
+      "labels": "all",
+      "bbox_detector": [
+        "201",
+        0
+      ],
+      "image": [
+        "200",
+        0
+      ]
+    }
+  },
+  "203": {
+    "class_type": "ImpactSEGSOrderedFilter",
+    "inputs": {
+      "target": "area(=w*h)",
+      "order": true,
+      "take_start": 0,
+      "take_count": 1,
+      "segs": [
+        "202",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Keep Largest Face"
+    }
+  },
+  "204": {
+    "_meta": {
+      "title": "Face Mask (combined)"
+    },
+    "class_type": "SegsToCombinedMask",
+    "inputs": {
+      "segs": [
+        "203",
+        0
+      ]
+    }
+  },
+  "205": {
+    "class_type": "UpscaleModelLoader",
+    "inputs": {
+      "model_name": "4x-ClearRealityV1.pth"
+    },
+    "_meta": {
+      "title": "Upscale Model"
+    }
+  },
+  "206": {
+    "class_type": "ImageUpscaleWithModel",
+    "inputs": {
+      "upscale_model": [
+        "205",
+        0
+      ],
+      "image": [
+        "209",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Upscale Crop 4x"
+    }
+  },
+  "207": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "lanczos",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "gpu",
+      "image": [
+        "206",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Fit Identity Ref to ~1024"
+    }
+  },
+  "210": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "gpu",
+      "image": [
+        "207",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1B Resize Likeness"
+    }
+  },
+  "211": {
+    "class_type": "TextEncodeKrea2",
+    "inputs": {
+      "prompt": [
+        "84",
+        0
+      ],
+      "vision_megapixels": 1,
+      "mask_padding": 0,
+      "vision_position": "before prompt",
+      "print_prompt": false,
+      "clip": [
+        "13",
+        0
+      ],
+      "image1": [
+        "210",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1B Encode (same style prompt)"
+    }
+  },
+  "212": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": {
+      "conditioning": [
+        "211",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1B Negative"
+    }
+  },
+  "213": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": [
+        "210",
+        1
+      ],
+      "height": [
+        "210",
+        2
+      ],
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Stage 1B Latent"
+    }
+  },
+  "214": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 459750159319486,
+      "steps": 9,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "beta",
+      "denoise": 1,
+      "model": [
+        "63",
+        0
+      ],
+      "positive": [
+        "211",
+        0
+      ],
+      "negative": [
+        "212",
+        0
+      ],
+      "latent_image": [
+        "213",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1B Sampler (same style model)"
+    }
+  },
+  "215": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "214",
+        0
+      ],
+      "vae": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1B Decode"
+    }
+  },
+  "220": {
+    "class_type": "LazySwitchKJ",
+    "inputs": {
+      "switch": false,
+      "on_false": [
+        "207",
+        0
+      ],
+      "on_true": [
+        "215",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 1B Switch (style_convert_likeness)"
+    }
+  },
+  "300": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Krea/krea2_turbo_fp8_scaled.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "Stage 2 Model: Krea 2 Turbo"
+    }
+  },
+  "301": {
+    "class_type": "Power Lora Loader (rgthree)",
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": false,
+        "lora": "Krea/ixstyle_krea_v1_000000750.safetensors",
+        "strength": 0.7
+      },
+      "lora_2": {
+        "on": true,
+        "lora": "Krea/krea2_identity_edit_v1_2.safetensors",
+        "strength": 1.0
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "KreaSlider/krea2filterbypass3.safetensors",
+        "strength": 1
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "300",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 2 LoRA Stack (identity edit on)"
+    }
+  },
+  "302": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "lora_name": "optional_style_lora.safetensors",
+      "strength_model": 0,
+      "model": [
+        "301",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "LoraLoaderModelOnly"
+    }
+  },
+  "306": {
+    "class_type": "FloatConstant",
+    "inputs": {
+      "value": 0
+    },
+    "_meta": {
+      "title": "Optional LoRA strength"
+    }
+  },
+  "309": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "Stage 2 CLIP (shared by encodes)"
+    }
+  },
+  "310": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "_meta": {
+      "title": "Stage 2 VAE"
+    }
+  },
+  "311": {
+    "class_type": "Text Multiline",
+    "inputs": {
+      "text": "Replace the person in the first image with the person from the second image, keeping the pose, outfit, background, and style of the first image.",
+      "dynamic_prompts": true
+    },
+    "_meta": {
+      "title": "Stage 2 Identity Swap Prompt (style-agnostic)"
+    }
+  },
+  "312": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "cpu",
+      "image": [
+        "83",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 2 image1 Resize (Stage 1 output)"
+    }
+  },
+  "313": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "cpu",
+      "image": [
+        "220",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 2 image2 Resize (likeness ref)"
+    }
+  },
+  "314": {
+    "class_type": "EmptySD3LatentImage",
+    "inputs": {
+      "width": [
+        "312",
+        1
+      ],
+      "height": [
+        "312",
+        2
+      ],
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Stage 2 Latent (image1 size)"
+    }
+  },
+  "315": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "313",
+        0
+      ],
+      "vae": [
+        "310",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Encode image2 (identity ref)"
+    }
+  },
+  "316": {
+    "class_type": "Krea2EditModelPatch",
+    "inputs": {
+      "ref_boost": 5.0,
+      "ref_boost_a": 1.0,
+      "fit_mode": "fit",
+      "ref_position": "aligned (trained)",
+      "ref_position_a": "aligned (trained)",
+      "model": [
+        "302",
+        0
+      ],
+      "source_latent": [
+        "323",
+        0
+      ],
+      "source_latent_b": [
+        "315",
+        0
+      ],
+      "vae": [
+        "310",
+        0
+      ],
+      "source_image": [
+        "312",
+        0
+      ],
+      "source_image_b": [
+        "313",
+        0
+      ],
+      "target_latent": [
+        "314",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Krea2EditModelPatch"
+    }
+  },
+  "317": {
+    "class_type": "Krea2EditGroundedEncode",
+    "inputs": {
+      "prompt": [
+        "311",
+        0
+      ],
+      "grounding_px": 768,
+      "system_prompt": "",
+      "clip": [
+        "309",
+        0
+      ],
+      "image": [
+        "312",
+        0
+      ],
+      "image_b": [
+        "313",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Krea2 Edit (grounded encode) Positive"
+    }
+  },
+  "318": {
+    "class_type": "Krea2EditGroundedEncode",
+    "inputs": {
+      "prompt": "",
+      "grounding_px": 64,
+      "system_prompt": "",
+      "clip": [
+        "309",
+        0
+      ],
+      "image": [
+        "312",
+        0
+      ],
+      "image_b": [
+        "313",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Krea2 Edit Negative"
+    }
+  },
+  "319": {
+    "class_type": "KSampler",
+    "inputs": {
+      "seed": 729861869230582,
+      "steps": 10,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "316",
+        0
+      ],
+      "positive": [
+        "317",
+        0
+      ],
+      "negative": [
+        "318",
+        0
+      ],
+      "latent_image": [
+        "314",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 2 Sampler"
+    }
+  },
+  "320": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "319",
+        0
+      ],
+      "vae": [
+        "310",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "321": {
+    "class_type": "ImageScaleBy",
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 1,
+      "image": [
+        "320",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "ImageScaleBy"
+    }
+  },
+  "322": {
+    "class_type": "ImageResizeKJv2",
+    "inputs": {
+      "width": 2048,
+      "height": 2048,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "cpu",
+      "image": [
+        "321",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Stage 2 Output Resize"
+    }
+  },
+  "324": {
+    "class_type": "SaveImageExtended",
+    "inputs": {
+      "filename_prefix": "convert",
+      "filename_keys": "",
+      "foldername_prefix": "studio/",
+      "foldername_keys": "",
+      "delimiter": "-",
+      "save_job_data": "disabled",
+      "job_data_per_image": false,
+      "job_custom_text": "",
+      "save_metadata": true,
+      "counter_digits": 4,
+      "counter_position": "last",
+      "one_counter_per_folder": true,
+      "image_preview": true,
+      "output_ext": ".png",
+      "quality": 75,
+      "images": [
+        "333",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Convert"
+    }
+  },
+  "331": {
+    "class_type": "LazySwitchKJ",
+    "inputs": {
+      "switch": true,
+      "on_true": [
+        "322",
+        0
+      ],
+      "on_false": [
+        "83",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Final Output Switch (swap_likeness)"
+    }
+  },
+  "333": {
+    "class_type": "LazySwitchKJ",
+    "inputs": {
+      "switch": true,
+      "on_false": [
+        "331",
+        0
+      ],
+      "on_true": [
+        "82",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Watermark Switch"
+    }
+  },
+  "323": {
+    "_meta": {
+      "title": "Encode image1 (Stage 1 scene)"
+    },
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "312",
+        0
+      ],
+      "vae": [
+        "310",
+        0
+      ]
+    }
+  },
+  "209": {
+    "_meta": {
+      "title": "Crop Likeness RGB to Face + Hair (padding, full image if no face)"
+    },
+    "class_type": "Bounded Image Crop with Mask",
+    "inputs": {
+      "image": [
+        "200",
+        0
+      ],
+      "mask": [
+        "204",
+        0
+      ],
+      "padding_left": 140,
+      "padding_right": 140,
+      "padding_top": 160,
+      "padding_bottom": 100,
+      "return_list": false
+    }
+  }
+}

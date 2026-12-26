@@ -1,0 +1,275 @@
+{
+  "73": {
+    "inputs": {
+      "filename_prefix": "%H-%M-%S",
+      "filename_keys": "",
+      "foldername_prefix": "Anima/%F/",
+      "foldername_keys": "",
+      "delimiter": "-",
+      "save_job_data": "disabled",
+      "job_data_per_image": false,
+      "job_custom_text": "",
+      "save_metadata": true,
+      "counter_digits": 4,
+      "counter_position": "last",
+      "one_counter_per_folder": true,
+      "image_preview": true,
+      "output_ext": ".png",
+      "quality": 75,
+      "images": [
+        "76:72",
+        0
+      ]
+    },
+    "class_type": "SaveImageExtended",
+    "_meta": {
+      "title": "💾 Save Image Extended",
+      "cnr_id": "save-image-extended-comfyui",
+      "ver": "2.64.0"
+    }
+  },
+  "78": {
+    "inputs": {
+      "eta": 0.5,
+      "sampler_name": "linear/euler",
+      "scheduler": "simple",
+      "steps": 30,
+      "steps_to_run": -1,
+      "denoise": 1,
+      "cfg": 4,
+      "seed": 91441068664064,
+      "sampler_mode": "standard",
+      "bongmath": true,
+      "model": [
+        "76:101",
+        0
+      ],
+      "positive": [
+        "76:67",
+        0
+      ],
+      "negative": [
+        "76:65",
+        0
+      ],
+      "latent_image": [
+        "76:95",
+        0
+      ]
+    },
+    "class_type": "ClownsharKSampler_Beta",
+    "_meta": {
+      "title": "ClownsharKSampler",
+      "cnr_id": "RES4LYF",
+      "ver": "cb2c312d979b3ab4aaca97a3b70f892f4be554f4"
+    }
+  },
+  "103": {
+    "inputs": {
+      "value": ""
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Text (Multiline)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "105": {
+    "inputs": {
+      "value": "A cinematic studio portrait of a traveler in warm evening light"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt"
+    }
+  },
+  "76:70": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 1,
+      "image": [
+        "76:63",
+        0
+      ]
+    },
+    "class_type": "ImageScaleBy",
+    "_meta": {
+      "title": "Upscale Image By",
+      "cnr_id": "comfy-core",
+      "ver": "0.27.0"
+    }
+  },
+  "76:71": {
+    "inputs": {
+      "watermark_path": "favicon-256.png",
+      "position": "top-left",
+      "scale": 0.07,
+      "resampling": "bicubic",
+      "transparency": 0.5,
+      "rotation": 0,
+      "padding_x": 20,
+      "padding_y": 20,
+      "optical_padding": false,
+      "optical_strength": 0.4,
+      "random_switches": 3,
+      "fade": false,
+      "fade_margin": 0.1,
+      "randomize_position": false,
+      "random_seed": 0,
+      "images": [
+        "76:70",
+        0
+      ]
+    },
+    "class_type": "DaSiWa_Watermark",
+    "_meta": {
+      "title": "DaSiWa Watermark Overlay",
+      "cnr_id": "ComfyUI-DaSiWa-Nodes",
+      "ver": "6a4a032b5bc43e402bace68309413974836cebf1"
+    }
+  },
+  "76:72": {
+    "inputs": {
+      "width": 2048,
+      "height": 2048,
+      "upscale_method": "nearest-exact",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "cpu",
+      "image": [
+        "76:71",
+        0
+      ]
+    },
+    "class_type": "ImageResizeKJv2",
+    "_meta": {
+      "title": "Resize Image v2",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "1.3.9"
+    }
+  },
+  "76:61": {
+    "inputs": {
+      "clip_name": "anima_baseV10_txt.safetensors",
+      "type": "stable_diffusion",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.11.0"
+    }
+  },
+  "76:62": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.40"
+    }
+  },
+  "76:63": {
+    "inputs": {
+      "samples": [
+        "78",
+        0
+      ],
+      "vae": [
+        "76:62",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.40"
+    }
+  },
+  "76:65": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "76:61",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Negative Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.65"
+    }
+  },
+  "76:67": {
+    "inputs": {
+      "text": [
+        "105",
+        0
+      ],
+      "clip": [
+        "76:101",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.65"
+    }
+  },
+  "76:83": {
+    "inputs": {
+      "unet_name": "Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.11.0"
+    }
+  },
+  "76:95": {
+    "inputs": {
+      "dimensions": "1024 x 1024  (square)",
+      "clip_scale": 2,
+      "batch_size": 1
+    },
+    "class_type": "SDXL Empty Latent Image (rgthree)",
+    "_meta": {
+      "title": "SDXL Empty Latent Image (rgthree)",
+      "cnr_id": "rgthree-comfy",
+      "ver": "1.0.2610300006"
+    }
+  },
+  "76:101": {
+    "inputs": {
+      "lora_name": "optional_anima_slider_lora.safetensors",
+      "strength_model": 0,
+      "strength_clip": 1,
+      "model": [
+        "76:83",
+        0
+      ],
+      "clip": [
+        "76:61",
+        0
+      ]
+    },
+    "class_type": "LoraLoader",
+    "_meta": {
+      "title": "Load LoRA (Model and CLIP)",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  }
+}

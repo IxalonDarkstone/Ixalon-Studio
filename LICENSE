@@ -1,0 +1,12 @@
+Ixalon Studio documentation and workflow examples
+
+Copyright (c) 2026 IxalonDarkstone. All rights reserved.
+
+This repository contains deployment documentation, diagrams, and example
+ComfyUI workflow files for Ixalon Studio. No license to copy, modify, or
+redistribute these files is granted unless a license is added here before
+publication.
+
+Third-party software referenced by this repository (ComfyUI, custom node
+packs, model weights, llama.cpp, llama-swap, ffmpeg, Tailscale, Docker) is
+covered by its own license. Model weights are not included.

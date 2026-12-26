@@ -1,0 +1,372 @@
+{
+  "55": {
+    "inputs": {
+      "image": "source.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "99": {
+    "inputs": {
+      "ref_boost": 4,
+      "ref_boost_a": 1,
+      "fit_mode": "fit",
+      "ref_position": "aligned (trained)",
+      "ref_position_a": "aligned (trained)",
+      "model": [
+        "904",
+        0
+      ],
+      "source_latent": [
+        "108",
+        0
+      ],
+      "vae": [
+        "103",
+        0
+      ],
+      "source_image": [
+        "114",
+        0
+      ]
+    },
+    "class_type": "Krea2EditModelPatch",
+    "_meta": {
+      "title": "Krea2 Edit (source patch)",
+      "cnr_id": "comfyui-krea2edit",
+      "ver": "13ef60f20828949becada815d3cbc371eb5ccaab"
+    }
+  },
+  "102": {
+    "inputs": {
+      "clip_name": "qwen3-vl-4b-heretic.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "103": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "106": {
+    "inputs": {
+      "prompt": "",
+      "grounding_px": 768,
+      "system_prompt": "",
+      "clip": [
+        "102",
+        0
+      ],
+      "image": [
+        "114",
+        0
+      ]
+    },
+    "class_type": "Krea2EditGroundedEncode",
+    "_meta": {
+      "title": "negative (leave empty)",
+      "cnr_id": "comfyui-krea2edit",
+      "ver": "13ef60f20828949becada815d3cbc371eb5ccaab"
+    }
+  },
+  "108": {
+    "inputs": {
+      "pixels": [
+        "114",
+        0
+      ],
+      "vae": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Encode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "114": {
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "upscale_method": "lanczos",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 2,
+      "device": "cpu",
+      "image": [
+        "55",
+        0
+      ]
+    },
+    "class_type": "ImageResizeKJv2",
+    "_meta": {
+      "title": "Resize Image v2",
+      "cnr_id": "comfyui-kjnodes",
+      "ver": "01cec8f4519e35fdbd4f3e40c8e72bcf3fe692db"
+    }
+  },
+  "116": {
+    "inputs": {
+      "width": 1536,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "class_type": "EmptySD3LatentImage",
+    "_meta": {
+      "title": "EmptySD3LatentImage",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "117": {
+    "inputs": {
+      "prompt": [
+        "147",
+        0
+      ],
+      "grounding_px": 0,
+      "system_prompt": "",
+      "clip": [
+        "102",
+        0
+      ],
+      "image": [
+        "114",
+        0
+      ]
+    },
+    "class_type": "Krea2EditGroundedEncode",
+    "_meta": {
+      "title": "Krea2 Edit (grounded encode)",
+      "cnr_id": "comfyui-krea2edit",
+      "ver": "13ef60f20828949becada815d3cbc371eb5ccaab"
+    }
+  },
+  "119": {
+    "inputs": {
+      "lora_name": "KreaReal/ultra_real_krea2_v3.safetensors",
+      "strength_model": 1,
+      "model": [
+        "134",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "120": {
+    "inputs": {
+      "lora_name": "Krea/QuadView_krea2_v1.safetensors",
+      "strength_model": 1,
+      "model": [
+        "119",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "121": {
+    "inputs": {
+      "seed": 771273989035695,
+      "steps": 12,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "99",
+        0
+      ],
+      "positive": [
+        "117",
+        0
+      ],
+      "negative": [
+        "106",
+        0
+      ],
+      "latent_image": [
+        "116",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "122": {
+    "inputs": {
+      "samples": [
+        "121",
+        0
+      ],
+      "vae": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "124": {
+    "inputs": {
+      "filename_prefix": "Krea2/CharSheet",
+      "images": [
+        "122",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "(output:image) Character Sheet",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "134": {
+    "inputs": {
+      "unet_name": "Krea/realDream_krea2V1_nvfp4.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "145": {
+    "inputs": {
+      "value": "Convert the character in the image to a character sheet showing a face close-up, front full body, side full body and back full body views, plain studio background."
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Text (Multiline)",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "146": {
+    "inputs": {
+      "value": ""
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "CharSheet prompt",
+      "cnr_id": "comfy-core",
+      "ver": "0.49.2"
+    }
+  },
+  "147": {
+    "inputs": {
+      "Input": 1,
+      "text1": [
+        "146",
+        0
+      ],
+      "text2": [
+        "145",
+        0
+      ]
+    },
+    "class_type": "CR Text Input Switch",
+    "_meta": {
+      "title": "🔀 CR Text Input Switch",
+      "cnr_id": "ComfyUI_Comfyroll_CustomNodes",
+      "ver": "d78b780ae43fcf8c6b7c6505e6ffb4584281ceca"
+    }
+  },
+  "901": {
+    "inputs": {
+      "lora_name": "optional_style_lora.safetensors",
+      "strength_model": 0,
+      "model": [
+        "120",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA"
+    }
+  },
+  "902": {
+    "inputs": {
+      "lora_name": "KreaReal/Best Skin V1.safetensors",
+      "strength_model": 1,
+      "model": [
+        "901",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA"
+    }
+  },
+  "903": {
+    "inputs": {
+      "lora_name": "KreaConcept/kr2_slider_hair-conditioner_b.safetensors",
+      "strength_model": 6,
+      "model": [
+        "902",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA"
+    }
+  },
+  "904": {
+    "inputs": {
+      "lora_name": "KreaSlider/vellusHairPeachFuzz_v1.safetensors",
+      "strength_model": 1,
+      "model": [
+        "903",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Load LoRA"
+    }
+  }
+}

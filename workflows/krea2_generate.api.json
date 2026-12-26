@@ -1,0 +1,336 @@
+{
+  "1": {
+    "inputs": {
+      "PowerLoraLoaderHeaderWidget": {
+        "type": "PowerLoraLoaderHeaderWidget"
+      },
+      "lora_1": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 1
+      },
+      "lora_2": {
+        "on": false,
+        "lora": "KreaNew/NIJI_MAGIC_v1.safetensors",
+        "strength": 1
+      },
+      "lora_3": {
+        "on": false,
+        "lora": "Krea/ixkrea_v3.safetensors",
+        "strength": 0.25
+      },
+      "lora_4": {
+        "on": false,
+        "lora": "KreaSlider/krea2filterbypass3.safetensors",
+        "strength": 0.65
+      },
+      "lora_5": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 2
+      },
+      "lora_6": {
+        "on": false,
+        "lora": "KreaSlider/age_krea2_loraholic.safetensors",
+        "strength": 2.91
+      },
+      "lora_7": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 1
+      },
+      "lora_8": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 0.65
+      },
+      "lora_9": {
+        "on": false,
+        "lora": "KreaReal/Verite_realism.safetensors",
+        "strength": 1
+      },
+      "lora_10": {
+        "on": false,
+        "lora": "KreaChar/2mia_v1.safetensors",
+        "strength": 1
+      },
+      "lora_11": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 3
+      },
+      "lora_12": {
+        "on": false,
+        "lora": "optional_style_lora.safetensors",
+        "strength": 1
+      },
+      "➕ Add Lora": "",
+      "model": [
+        "2",
+        0
+      ],
+      "clip": [
+        "21",
+        0
+      ],
+      "lora_13": {
+        "on": true,
+        "lora": "KreaReal/ultra_real_krea2_v3.safetensors",
+        "strength": 1
+      }
+    },
+    "class_type": "Power Lora Loader (rgthree)",
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)",
+      "cnr_id": "rgthree-comfy",
+      "ver": "35c9f1e186603ba312d3b15350e89aa50b860ee6"
+    }
+  },
+  "2": {
+    "inputs": {
+      "unet_name": "Krea/realDream_krea2V1_nvfp4.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "14": {
+    "inputs": {
+      "eta": 0.7,
+      "sampler_name": "linear/euler",
+      "scheduler": "simple",
+      "steps": 16,
+      "steps_to_run": -1,
+      "denoise": 1,
+      "cfg": 1,
+      "seed": 1017008399508598,
+      "sampler_mode": "standard",
+      "bongmath": true,
+      "model": [
+        "23",
+        0
+      ],
+      "positive": [
+        "24",
+        0
+      ],
+      "negative": [
+        "25",
+        0
+      ],
+      "latent_image": [
+        "20",
+        0
+      ]
+    },
+    "class_type": "ClownsharKSampler_Beta",
+    "_meta": {
+      "title": "ClownsharKSampler",
+      "cnr_id": "RES4LYF",
+      "ver": "e8437efef69cacf3f08fbd9f90fcc517868c5cb8"
+    }
+  },
+  "16": {
+    "inputs": {
+      "filename_prefix": "%H-%M-%S_after",
+      "filename_keys": "",
+      "foldername_prefix": "Krea/%F/",
+      "foldername_keys": "",
+      "delimiter": "-",
+      "save_job_data": "disabled",
+      "job_data_per_image": false,
+      "job_custom_text": "",
+      "save_metadata": true,
+      "counter_digits": 4,
+      "counter_position": "last",
+      "one_counter_per_folder": true,
+      "image_preview": true,
+      "output_ext": ".png",
+      "quality": 75,
+      "images": [
+        "31",
+        0
+      ]
+    },
+    "class_type": "SaveImageExtended",
+    "_meta": {
+      "title": "💾 Save Image Extended",
+      "cnr_id": "save-image-extended-comfyui",
+      "ver": "2.64.0"
+    }
+  },
+  "20": {
+    "inputs": {
+      "resolution_preset": "SDXL - Square - 1024x1024 (1:1)",
+      "batch_size": 1
+    },
+    "class_type": "Bjornulf_LatentResolutionSelector",
+    "_meta": {
+      "title": "🩷 Empty Latent Selector",
+      "cnr_id": "bjornulf_custom_nodes",
+      "ver": "1.1.8"
+    }
+  },
+  "21": {
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "22": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "23": {
+    "inputs": {
+      "shift": 3,
+      "sampling": "flow",
+      "model": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "ModelSamplingAuraFlow",
+      "cnr_id": "comfy-core",
+      "ver": "0.32.0"
+    }
+  },
+  "24": {
+    "inputs": {
+      "text": [
+        "30",
+        0
+      ],
+      "clip": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Positive Prompt (encode)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "25": {
+    "inputs": {
+      "conditioning": [
+        "24",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Negative Prompt (ZeroOut)",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "26": {
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "22",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode",
+      "cnr_id": "comfy-core",
+      "ver": "0.3.75"
+    }
+  },
+  "28": {
+    "inputs": {
+      "upscale_method": "nearest-exact",
+      "scale_by": 2,
+      "image": [
+        "26",
+        0
+      ]
+    },
+    "class_type": "ImageScaleBy",
+    "_meta": {
+      "title": "Upscale Image By",
+      "cnr_id": "comfy-core",
+      "ver": "0.45.4"
+    }
+  },
+  "29": {
+    "inputs": {
+      "images": [
+        "31",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image",
+      "cnr_id": "comfy-core",
+      "ver": "0.47.1"
+    }
+  },
+  "30": {
+    "inputs": {
+      "value": "A cinematic studio portrait of a traveler in warm evening light"
+    },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": {
+      "title": "Prompt"
+    }
+  },
+  "31": {
+    "inputs": {
+      "watermark_path": "favicon-256.png",
+      "position": "top-left",
+      "scale": 0.07,
+      "resampling": "bicubic",
+      "transparency": 0.5,
+      "rotation": 0,
+      "padding_x": 20,
+      "padding_y": 20,
+      "optical_padding": false,
+      "optical_strength": 0.4,
+      "random_switches": 3,
+      "fade": false,
+      "fade_margin": 0.1,
+      "randomize_position": false,
+      "random_seed": 0,
+      "images": [
+        "28",
+        0
+      ]
+    },
+    "class_type": "DaSiWa_Watermark",
+    "_meta": {
+      "title": "DaSiWa Watermark Overlay",
+      "cnr_id": "ComfyUI-DaSiWa-Nodes",
+      "ver": "6a4a032b5bc43e402bace68309413974836cebf1"
+    }
+  }
+}
