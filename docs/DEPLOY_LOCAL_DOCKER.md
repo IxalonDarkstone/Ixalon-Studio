@@ -44,7 +44,7 @@ START_LLAMA_SERVER=0
 LLM_BASE_URL=http://host.docker.internal:8081
 
 # Optional extra flags
-COMFY_EXTRA_ARGS=
+COMFY_EXTRA_ARGS=--highvram --cache-lru 20
 LLAMA_EXTRA_ARGS=
 
 # Auth off for personal localhost use

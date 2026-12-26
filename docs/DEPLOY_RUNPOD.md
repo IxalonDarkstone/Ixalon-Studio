@@ -25,7 +25,7 @@ Use a GPU with **32 GB of VRAM or more**. Studio's default model stack leans hea
 - **Avoid NVFP4 checkpoints on Ampere (A40 / A6000 / A100) and Ada (L40S / 6000 Ada):** NVFP4 hardware kernels are Blackwell-only (`sm_120`). On older architectures, NVFP4 weights either fail or fall back to slow software dequantization — use **BF16** or **FP8** equivalents instead, which fit comfortably in 48–80 GB of VRAM.
 - **24 GB GPUs are not recommended:** 24 GB cards (such as RTX 4090 / 3090) require heavy offloading and frequently hit OOM on MiniMax H3, 2K video upscaling, or running the 31B vision/writer LLM alongside ComfyUI.
 
-On 32 GB+ pods you can optionally add `--highvram --cache-lru 20` to `COMFY_EXTRA_ARGS`. Pick at least 32 GB of system RAM where possible.
+`COMFY_EXTRA_ARGS` defaults to `--highvram --cache-lru 20` for 32 GB+ GPUs (set it to empty if you ever want to disable `--highvram`). Pick at least 32 GB of system RAM where possible.
 
 ## 2. Create a Network Volume
 
@@ -201,7 +201,7 @@ The bundled Describe prompts are placeholders. To use your own, put `describe_kr
 | `START_LLAMA_SERVER` | `auto` | `auto` starts the in-container `llama-swap` / `llama-server` when a GGUF exists under `/workspace/models/llm`. `1` forces it on, `0` disables it (use an external LLM via `LLM_BASE_URL`). |
 | `DESCRIBE_PROMPT_DIR` | `/workspace/studio_data/prompts` | Folder holding your Describe system prompts. |
 | `STUDIO_RUNS_DIR` | `/workspace/studio_data/runs` | Folder for Spice Up runs, kept on the volume across restarts. |
-| `COMFY_EXTRA_ARGS` | empty | Extra ComfyUI flags, for example `--highvram --cache-lru 20` on 32 GB+ pods. |
+| `COMFY_EXTRA_ARGS` | `--highvram --cache-lru 20` | Extra ComfyUI flags (default tuned for 32 GB+ GPUs; set empty to disable). |
 | `LLAMA_EXTRA_ARGS` | empty | Extra `llama-server` flags. |
 | `STUDIO_DATA_DIR` | `/workspace/studio_data` | Studio settings and data. |
 | `MODELS_DIR` | `/workspace/models` | Model root. |
