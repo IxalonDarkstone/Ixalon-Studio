@@ -1,10 +1,65 @@
 # Deploy Ixalon Studio on RunPod
 
+This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The image contains Studio, ComfyUI with the Studio custom nodes, `llama-server`, `llama-swap`, and `ffmpeg`. **No model weights are baked into the image.** On first boot the pod downloads **every model pack** (Krea, Anima, Wan 2.2, MiniMax H3, upscalers, Image Edit, and the local LLM), about 230 to 240 GB in total. You deploy once and wait; there is nothing to edit or switch on afterwards.
+
+> Deploy link: [Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p) (template **Ixalon Studio**, `uty91nebu1`). New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p).
+
+## One-pass setup
+
+### 1. Before deploying: license and secrets
+
+1. **Accept the Ideogram license.** Sign in to Hugging Face and accept the terms on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy). Image Edit uses these files. Then create a **read** token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
+2. **Create a Civitai API key** at [civitai.com/user/account](https://civitai.com/user/account) (API Keys). The Wan 2.2 SnatchKiss models, the Wan motion LoRAs, the DaSiWa MiniMax H3 model, and two Krea LoRAs come from Civitai.
+3. **Create two RunPod secrets** in the RunPod console (Secrets):
+   - `hf_token`: your Hugging Face read token.
+   - `civitai_token`: your Civitai API key.
+
+   The template already points `HF_TOKEN` and `CIVITAI_TOKEN` at these secrets with `{{ RUNPOD_SECRET_hf_token }}` and `{{ RUNPOD_SECRET_civitai_token }}`, so you never type a token into the pod settings. Use exactly these two names.
+
+If a secret is missing, Studio still starts. The files that need that token are skipped, and the end-of-download summary in the pod log lists each skipped file and why. Create the secret and restart the pod to fetch them; files already downloaded are kept.
+
+### 2. Open the deploy link and pick a GPU
+
+Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a GPU with **32 GB of VRAM or more**. The **RTX 5090** is recommended. See [choosing a GPU](#reference-choosing-a-gpu) for the alternatives.
+
+### 3. Storage
+
+Pick one:
+
+- **Global Volume (recommended, works in any datacenter).** Create one in **Storage** first. On the deploy page, under persistent storage, attach it and set its mount path to **`/workspace-global`** (RunPod defaults it to `/workspace`; use the pencil icon next to the path). Plan for about **300 GB** of stored models for the full set. The first 100 GB are free, then about $0.09 per GB per month. RunPod may warn that **"Nothing mounted at the template's path"** and recommend 300 GB at `/workspace`. **That warning is expected when you use a Global Volume**; the models go to `/workspace-global/models`.
+- **Network Volume.** Attach a **300 GB** Network Volume at **`/workspace`**. It holds both models and Studio data, and it pins the pod to that volume's region.
+
+With a Global Volume, Studio data (settings, Library, runs, outputs) lives on the pod's 40 GB container disk at `/workspace`, because the new deploy page has no separate pod volume. That disk is wiped when the pod is stopped or restarted, so download outputs you want to keep (Library ZIP) first. Models on the Global Volume are kept.
+
+### 4. Deploy and wait
+
+1. Click **Deploy**. Do not edit environment variables: every model pack is on by default, and `MODELS_LOCATION=auto` picks the right model folder.
+2. Open the pod's **logs**. You should see:
+   - `[start] [...] Ixalon Studio container starting`
+   - `[start] Model root: /workspace-global/models` (Global Volume) or `/workspace/models` (Network Volume)
+   - `[models] [...] pack <name> finished` as each pack completes
+   - `[models] ===== download summary =====`, which lists anything skipped or failed
+   - `[start] [...] Studio is ready on port 8790` and `Total elapsed from container start to Studio ready: ...`
+3. The first boot downloads about 230 to 240 GB. Expect roughly **30 to 90 minutes**, depending on download speed; later starts skip files that are already there and take a few minutes.
+4. Open the pod's HTTP service on port **8790**: `https://<pod-id>-8790.proxy.runpod.net`.
+
+The RunPod proxy URL is reachable by anyone who knows it unless you restrict access. Treat the pod ID as sensitive, and stop or terminate pods you are not using.
+
+## After first boot
+
+- [ ] `https://<pod-id>-8790.proxy.runpod.net/api/health` returns `{"ok":true}`.
+- [ ] The download summary in the log says `All enabled model files are present.`
+- [ ] Settings → Workflows lists no missing models.
+- [ ] Run one Krea 2 Generate and confirm the image appears in Library.
+- [ ] Run one Describe on that image.
+- [ ] Run one short Wan 2.2 or MiniMax H3 animation.
+
+
 This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The image contains Studio, ComfyUI with the Studio custom nodes, `llama-server`, `llama-swap`, and `ffmpeg`. **No model weights are baked into the image**; they live on a RunPod Network Volume mounted at `/workspace`.
 
 > Template link: [Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p).
 
-## 1. Choose a GPU
+## Reference: choosing a GPU
 
 Use a GPU with **32 GB of VRAM or more**. Studio's default model stack leans heavily on **NVFP4**, **FP8**, and **INT8** weights plus **SageAttention 2.2** and a 31B Q4 local LLM, so GPU architecture matters almost as much as raw VRAM.
 
@@ -27,117 +82,9 @@ Use a GPU with **32 GB of VRAM or more**. Studio's default model stack leans hea
 
 `COMFY_EXTRA_ARGS` defaults to `--highvram --cache-lru 20` for 32 GB+ GPUs (set it to empty if you ever want to disable `--highvram`). Pick at least 32 GB of system RAM where possible.
 
-## 2. Create a Network Volume
+## Reference: model checklist by feature
 
-1. In the RunPod console open **Storage** and create a **Network Volume**.
-2. Size: **300 GB or more** if you install all model packs (the full set is about 240 GB) (Krea, Anima, Wan, MiniMax H3, upscalers, edit models, and the LLM). Smaller is fine if you only use some features.
-3. Note the region: pods must be launched in the same region as the volume.
-
-## 3. Volume folder layout
-
-```text
-/workspace/
-├── models/                  # all ComfyUI model files (see checklist below)
-│   ├── diffusion_models/
-│   ├── text_encoders/
-│   ├── vae/
-│   ├── loras/
-│   ├── upscale_models/
-│   ├── latent_upscale_models/
-│   ├── seedvr2/
-│   ├── ultralytics/bbox/
-│   └── llm/                 # GGUF writer/vision model + mmproj
-├── output/                  # ComfyUI outputs; Studio outputs under output/studio
-│   └── studio/
-├── studio_data/             # Studio settings, Library index, uploads, jobs
-│   ├── prompts/             # your describe_*.txt system prompts (DESCRIBE_PROMPT_DIR)
-│   ├── runs/                # Spice Up runs (STUDIO_RUNS_DIR)
-│   └── watermark.png        # placeholder watermark; replace with your own transparent PNG
-└── extra_custom_nodes/      # optional: extra custom node folders linked at startup
-```
-
-Studio creates `models`, `output`, `output/studio`, `studio_data`, `studio_data/runs`, and `studio_data/prompts` on first boot if they are missing.
-
-## 4. Populate the Network Volume
-
-Run the bootstrap script on a pod that has the Network Volume mounted at `/workspace`. It uses only the Python 3 standard library.
-
-### Before running: accept gated model terms and set API keys
-
-Most files download without any key. Two groups need one:
-
-1. **Gated Hugging Face (Image Edit only).** Sign in to Hugging Face and accept the terms on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy). This covers both `diffusion_models/ideogram-4.6-dev-INT8-ConvRot.safetensors` and `vae/flux2-vae.safetensors`. Then create a **read** token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) and pass it as `HF_TOKEN`.
-2. **Civitai.** Civitai downloads need a signed-in account. Create an API key at [civitai.com/user/account](https://civitai.com/user/account) (API Keys) and pass it as `CIVITAI_TOKEN`. This covers the Wan 2.2 SnatchKiss v11 models, the Wan motion LoRAs, the DaSiWa MiniMax H3 Ref2VA model, `ultra_real_krea2_v3`, and `age_krea2_loraholic`.
-
-Pass the keys as environment variables or flags (the values are never printed):
-
-```bash
-HF_TOKEN=hf_xxx CIVITAI_TOKEN=xxx python3 setup_runpod_volume.py --workspace /workspace --all
-python3 setup_runpod_volume.py --workspace /workspace --all --hf-token hf_xxx --civitai-token xxx
-```
-
-If a selected pack needs a key that is missing, the script prints a **Pre-flight Gated / Auth Checklist** with the exact terms pages to accept first, where to create each key, and how to pass it. On an interactive terminal (not with `--dry-run`) it then offers a hidden prompt for each missing key; press Enter to skip. Public files still download when a key is skipped, and the files that need it fail with HTTP 401/403 so you can rerun after setting the key. Already-downloaded files are skipped, so reruns only fetch what is missing.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/setup_runpod_volume.py -o setup_runpod_volume.py
-curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/models.manifest.json -o models.manifest.json
-python3 setup_runpod_volume.py --workspace /workspace --all
-```
-
-Or clone this repository and use the wrapper:
-
-```bash
-git clone https://github.com/IxalonDarkstone/Ixalon-Studio.git
-cd Ixalon-Studio
-bash scripts/setup_runpod_volume.sh --workspace /workspace --all
-```
-
-What it does:
-
-- Creates the `/workspace` tree used by `start.sh`: `models/` (including `checkpoints`, `diffusion_models`, `text_encoders`, `vae`, `loras`, `upscale_models`, `clip_vision`, `llm`, and the other ComfyUI model folders), `output/`, `output/studio/`, `studio_data/runs/`, `studio_data/prompts/`, `studio_data/outputs/`, and `extra_custom_nodes/`.
-- Downloads manifest entries that have a URL. Downloads resume with `curl -C -` when curl is installed, otherwise with HTTP Range requests. Existing non-empty files are skipped. Progress is printed.
-- Sends `HF_TOKEN` as a Bearer token for Hugging Face URLs, and `CIVITAI_TOKEN` as a Bearer token and `token` query parameter for Civitai URLs.
-- If a download returns HTTP 401 or 403, prints the model page where you accept terms or sign in, and tells you which token to set.
-- Writes `/workspace/studio_data/watermark.png` if it is missing: a small transparent placeholder with diagonal `WATERMARK` text. Replace it with your own transparent PNG.
-- Tells you to put `describe_krea.txt`, `describe_krea-real.txt`, and `describe_anima.txt` in `/workspace/studio_data/prompts/`.
-
-Useful flags:
-
-| Flag | Meaning |
-| --- | --- |
-| `--workspace /workspace` | Volume root. Default `/workspace`. |
-| `--all` | Every model pack. |
-| `--group` with `core`, `krea`, `anima`, `wan`, `h3`, `upscale`, `edit`, `llm`, or `all` | Limit downloads to one or more packs. `core` creates folders only. Comma-separated values are allowed. |
-| `--dry-run` | Create the folder tree and list downloads without fetching model files. |
-| `--manifest PATH` | Use a different manifest. Default is `models.manifest.json` next to the script. |
-| `--hf-token TOKEN` | Hugging Face read token for gated repos. Default is the `HF_TOKEN` environment variable. |
-| `--civitai-token KEY` | Civitai API key for Civitai downloads. Default is the `CIVITAI_TOKEN` environment variable. |
-
-With no `--group` and no `--all`, an interactive terminal asks which groups to download. If stdin is not a terminal, the script selects all groups.
-
-Preview first:
-
-```bash
-python3 setup_runpod_volume.py --workspace /workspace --all --dry-run
-```
-
-Files marked `[manual]` have no download URL. Copy those from your own model store into the printed path under `/workspace/models/`. When the upstream filename differs from the Studio filename, the script saves the download under the Studio filename.
-
-## 5. Copy any remaining models
-
-Upload the model files you need into `/workspace/models/`, keeping the subfolders. You can use `runpodctl`, an S3-compatible client for Network Volumes, or a temporary pod with the volume attached.
-
-The image ships a manifest checker. From a shell in the pod:
-
-```bash
-python3 /app/docker/download_models.py --models-dir /workspace/models --dry-run
-```
-
-It reports which files are present and which are missing. Files without a download URL are listed as `[manual]` with a source hint. You can also set pack flags (`ENABLE_KREA=1`, `ENABLE_ANIMA=1`, `ENABLE_WAN=1`, `ENABLE_MMH3=1`, `ENABLE_UPSCALE=1`, `ENABLE_EDIT=1`, `ENABLE_LLM=1`) so the check runs at startup.
-
-### Model checklist by feature
-
-| Pack | Needed for | Files under `/workspace/models/` |
+| Pack | Needed for | Files under the model root |
 | --- | --- | --- |
 | Krea | Generate (Krea 2), Restyle, Convert, Character Sheet | `diffusion_models/Krea/realDream_krea2V1_nvfp4.safetensors`, `diffusion_models/Krea/krea2_turbo_fp8_scaled.safetensors`, `text_encoders/qwen3vl_4b_fp8_scaled.safetensors`, `vae/qwen_image_vae.safetensors`, `upscale_models/4x-ClearRealityV1.pth`, `ultralytics/bbox/face_yolov8m.pt`, Krea LoRAs such as `loras/KreaReal/ultra_real_krea2_v3.safetensors` and `loras/Krea/krea2_identity_edit_v1_2.safetensors` |
 | Anima | Generate (Anima Turbo) | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors`, `text_encoders/anima_baseV10_txt.safetensors`, `vae/qwen_image_vae.safetensors` |
@@ -151,7 +98,7 @@ Respect each model author's license when downloading and using weights.
 
 ### Model gating audit
 
-The Studio image manifest (`docker/models.manifest.json`) sets `url` to `null` for **every** entry. The image therefore does not download models by itself. The bootstrap manifest in this repository, `scripts/models.manifest.json`, adds verified upstream URLs, and the bootstrap script saves each download under the Studio filename even when the upstream filename differs.
+The image manifest and this repository's `scripts/models.manifest.json` are the same list, with verified upstream URLs. The startup downloader in the image and the optional bootstrap script both save each download under the Studio filename even when the upstream filename differs. Model paths below are relative to the model root: `/workspace-global/models/` with a Global Volume, or `/workspace/models/` with a Network Volume.
 
 Live checks on December 26, 2026:
 
@@ -208,90 +155,73 @@ Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safe
 
 **Summary:** All 43 unique model files are downloaded automatically by `scripts/setup_runpod_volume.py` (0 manual downloads). Of those, 2 are gated on Hugging Face and need `HF_TOKEN` after accepting the Ideogram terms, and 13 are Civitai downloads that need `CIVITAI_TOKEN`. Everything else is public Hugging Face.
 
+## Reference: storage layout
 
-## 6. Describe prompts (optional)
+```text
+<model root>/                # /workspace-global/models (Global Volume) or /workspace/models (Network Volume)
+├── diffusion_models/
+├── text_encoders/
+├── vae/
+├── loras/
+├── upscale_models/
+├── latent_upscale_models/
+├── seedvr2/
+├── ultralytics/bbox/
+└── llm/                     # GGUF writer/vision model + mmproj
 
-The bundled Describe prompts are placeholders. To use your own, put `describe_krea.txt`, `describe_krea-real.txt`, and/or `describe_anima.txt` in `/workspace/studio_data/prompts/`. If none are found, the container log shows a warning and Describe falls back to the placeholders.
+/workspace/                  # Studio data (container disk with a Global Volume, or the Network Volume)
+├── output/                  # ComfyUI outputs; Studio outputs under output/studio
+│   └── studio/
+├── studio_data/             # Studio settings, Library index, uploads, jobs
+│   ├── prompts/             # optional describe_*.txt system prompts (DESCRIBE_PROMPT_DIR)
+│   ├── runs/                # Spice Up runs (STUDIO_RUNS_DIR)
+│   └── watermark.png
+└── extra_custom_nodes/      # optional: extra custom node folders linked at startup
+```
 
-## 7. Environment variables
+Studio creates the folders it needs on first boot.
+
+## Reference: environment variables
+
+You do not need to change any of these for a normal deploy.
 
 | Variable | Template default | Purpose |
 | --- | --- | --- |
-| `STUDIO_AUTH_DISABLED` | `1` | `1` turns off Studio's built-in login. Keep it `1` only when access to the pod URL is restricted to you; set `0` together with `STUDIO_REQUIRE_EMAIL` when Studio sits behind an authenticating reverse proxy. |
-| `START_LLAMA_SERVER` | `auto` | `auto` starts the in-container `llama-swap` / `llama-server` when a GGUF exists under `/workspace/models/llm`. `1` forces it on, `0` disables it (use an external LLM via `LLM_BASE_URL`). |
-| `DESCRIBE_PROMPT_DIR` | `/workspace/studio_data/prompts` | Folder holding your Describe system prompts. |
-| `STUDIO_RUNS_DIR` | `/workspace/studio_data/runs` | Folder for Spice Up runs, kept on the volume across restarts. |
-| `COMFY_EXTRA_ARGS` | `--highvram --cache-lru 20` | Extra ComfyUI flags (default tuned for 32 GB+ GPUs; set empty to disable). |
-| `LLAMA_EXTRA_ARGS` | empty | Extra `llama-server` flags. |
-| `STUDIO_DATA_DIR` | `/workspace/studio_data` | Studio settings and data. |
-| `MODELS_DIR` | `/workspace/models` | Model root. |
+| `ENABLE_KREA`, `ENABLE_ANIMA`, `ENABLE_WAN`, `ENABLE_MMH3`, `ENABLE_UPSCALE`, `ENABLE_EDIT`, `ENABLE_LLM` | `1` | Every pack downloads on first boot. Set one to `0` only if you deliberately want to leave that pack out. An unset or empty flag counts as on. |
+| `HF_TOKEN` | `{{ RUNPOD_SECRET_hf_token }}` | Hugging Face read token for the gated Ideogram files, read from the RunPod secret `hf_token`. Never logged. |
+| `CIVITAI_TOKEN` | `{{ RUNPOD_SECRET_civitai_token }}` | Civitai API key, read from the RunPod secret `civitai_token`. Never logged. |
 | `MODELS_LOCATION` | `auto` | `auto` uses `/workspace-global/models` when a Global Volume is attached at `/workspace-global`, otherwise `/workspace/models`. `global` or `workspace` forces one. A `MODELS_DIR` other than `/workspace/models` overrides this. |
+| `MODELS_DIR` | `/workspace/models` | Treated as "not set" so `MODELS_LOCATION` decides. |
+| `STUDIO_AUTH_DISABLED` | `1` | `1` turns off Studio's built-in login. Keep it `1` only when access to the pod URL is restricted to you. |
+| `START_LLAMA_SERVER` | `auto` | `auto` starts the in-container `llama-swap` / `llama-server` when a GGUF exists in the model root's `llm/` folder. |
+| `COMFY_EXTRA_ARGS` | `--highvram --cache-lru 20` | Extra ComfyUI flags, tuned for 32 GB+ GPUs. |
+| `STUDIO_DATA_DIR`, `STUDIO_RUNS_DIR`, `DESCRIBE_PROMPT_DIR` | `/workspace/studio_data`, `/workspace/studio_data/runs`, `/workspace/studio_data/prompts` | Studio data folders. |
 | `COMFY_OUTPUT_DIR` / `STUDIO_OUTPUT_DIR` | `/workspace/output` / `/workspace/output/studio` | Output folders. |
 | `STUDIO_DISABLE_CHARACTER_SWAP` | `1` | Character Swap is not included in the public image; leave this at `1`. |
-| `ENABLE_*` | `0` | Optional startup model manifest checks per pack. |
-| `HF_TOKEN` / `CIVITAI_TOKEN` | empty | Optional tokens for the volume bootstrap script. `HF_TOKEN` is sent as a Bearer token for Hugging Face. `CIVITAI_TOKEN` is sent for Civitai downloads. Never logged. |
 
-## 8. Launch from the template
+## Reference: optional bootstrap script
 
-1. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)**, or create a template manually with:
-   - **Container Image:** `ghcr.io/ixalondarkstone/ixalon-studio:latest`
-   - **Container Disk:** 40 GB
-   - **Volume:** your Network Volume, **mount path `/workspace`**
-   - **Expose HTTP Ports:** `8790`
-   - **Environment variables:** as in the table above
-2. Select a GPU from section 1 and deploy.
-3. Wait for the image to pull and the services to start. Check the pod logs for `[start] Launching` lines for ComfyUI, `llama-swap`, and Studio.
-
-Each service is supervised: if ComfyUI or `llama-swap` exits unexpectedly it is restarted with a short backoff instead of stopping the whole container.
-
-## 9. Open Studio
-
-Open the pod's HTTP service for port 8790:
-
-```text
-https://<pod-id>-8790.proxy.runpod.net
-```
-
-The RunPod proxy URL is reachable by anyone who knows it unless you restrict access. Treat the pod ID as sensitive, and stop or terminate pods you are not using.
-
-## 10. Post-boot verification checklist
-
-- [ ] `https://<pod-id>-8790.proxy.runpod.net/api/health` returns `{"ok":true}`.
-- [ ] `/api/status` shows ComfyUI up, and VRAM totals match the GPU.
-- [ ] The header shows live VRAM and LLM status; **Free VRAM** returns successfully.
-- [ ] Settings → Workflows lists no missing models for the features you installed.
-- [ ] If you use Describe or Write: `/api/status` shows the LLM online, and the log has no placeholder-prompt warning (unless you intend to use placeholders).
-- [ ] Run one Krea 2 Generate and confirm the image appears in Library.
-- [ ] Run one Describe on that image.
-- [ ] Run one short Wan 2.2 or MiniMax H3 animation.
-- [ ] Download a Library selection as ZIP before stopping the pod if you want a local copy.
-
-## Global Volume (deploy anywhere)
-
-A regional Network Volume ties your pods to one datacenter. A RunPod **Global Volume** is region-independent: it mounts at `/workspace-global` in any datacenter, so you can launch wherever a 32 GB+ GPU (for example an RTX 5090) is free. Global Volumes are object-backed and tuned for reads, which suits model weights.
-
-- **Models go on the Global Volume** under `/workspace-global/models/`. With the default `MODELS_LOCATION=auto`, the container uses `/workspace-global/models` whenever `/workspace-global` is attached, and `/workspace/models` otherwise. The pod log prints `[start] Model root: ...` with the choice. ComfyUI, `llama-swap` / `llama-server` (`llm/`), and the `ENABLE_*` pack downloader all use that folder.
-- **Studio data stays on `/workspace`**: settings, the Library index, SQLite data, runs, Describe prompts, outputs, and ComfyUI temp/user folders. Global Volumes have no file locking or atomic renames, so they are not used for data that is written constantly. Keep a pod volume disk or a small Network Volume at `/workspace` for this.
-- **Cost:** the first 100 GB of a Global Volume are free, then about $0.09 per GB per month, plus small request fees. The full model set is about 240 GB.
-- **Speed:** the first load of each model is slower than from a regional Network Volume, because the file is read over the network from object storage. Later loads in the same session benefit from caching.
-
-Setup:
-
-1. Create a Global Volume in **Storage**. It has no fixed size; it grows with what you store (the full model set is about 240 GB).
-2. Deploy the template and, under **Persistent storage**, click **Add volume** and pick the Global Volume.
-3. **Change its mount path to `/workspace-global`.** RunPod defaults it to `/workspace`; click the pencil icon next to the path and edit it. If the Global Volume is left on `/workspace`, Studio's database and run history land on object storage and will misbehave.
-4. Set the pod's own volume disk (mounted at `/workspace`) to about **50 GB** for settings, runs, and outputs. Skip the regional Network Volume, since it would pin the pod to one datacenter. The pod volume survives stopping the pod but is deleted with it, so download outputs you want to keep first.
-5. Leave `MODELS_LOCATION=auto`. Set `MODELS_LOCATION=global` or `MODELS_LOCATION=workspace` to force a location, or set `MODELS_DIR` to a custom path (any value other than `/workspace/models` wins over `MODELS_LOCATION`).
-6. Populate the models from a pod that has the Global Volume attached, either by enabling the `ENABLE_*` packs (the startup downloader writes to the resolved model root) or with the bootstrap script:
+The startup downloader already fetches everything, so you do not need this. It is kept for manual repairs from a shell in the pod:
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/setup_runpod_volume.py -o setup_runpod_volume.py
+curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/scripts/models.manifest.json -o models.manifest.json
 python3 setup_runpod_volume.py --workspace /workspace --models-dir /workspace-global/models --all
 ```
 
-The downloaders are safe on object storage: they write to the final filename or copy a finished `.part` file into place instead of relying on rename, and they skip files that already exist and have no partial-download marker, so restarts do not download again.
+Use `--models-dir /workspace/models` on a Network Volume. To check what is present without downloading:
 
-**When to choose a regional Network Volume instead:** you always launch in the same region and that region usually has your GPU available, you want the fastest model loads, or you want one volume that holds both models and Studio data. Use a Global Volume when GPU availability across regions matters more than first-load speed.
+```bash
+python3 /app/docker/download_models.py --models-dir /workspace-global/models --dry-run
+```
+
+## Reference: describe prompts (optional)
+
+The bundled Describe prompts are placeholders. To use your own, put `describe_krea.txt`, `describe_krea-real.txt`, and/or `describe_anima.txt` in `/workspace/studio_data/prompts/`. If none are found, the container log shows a warning and Describe falls back to the placeholders.
 
 ## Stopping and data
 
-Outputs, settings, runs, and prompts on the Network Volume persist after the pod is stopped or terminated. Anything written outside `/workspace` is lost when the pod is terminated.
+- **Network Volume at `/workspace`:** outputs, settings, runs, and prompts persist after the pod is stopped or terminated.
+- **Global Volume at `/workspace-global`:** models persist. Studio data on the 40 GB container disk is wiped when the pod is stopped or restarted, so download outputs you want to keep first.
+
+Anything written outside the mounted volumes is lost when the pod stops.

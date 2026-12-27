@@ -12,12 +12,12 @@ It is built for creators who want one consistent interface over several ComfyUI 
 
 [![Deploy on RunPod](https://img.shields.io/badge/Deploy%20on-RunPod-673ab7?style=for-the-badge)](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)
 
-1. Create a RunPod **Network Volume** (300 GB or more) in the region you will launch pods in.
-2. Populate the volume with the bootstrap script (folders, public model downloads, and a placeholder `watermark.png`). See [Network Volume bootstrap](docs/DEPLOY_RUNPOD.md#4-populate-the-network-volume). Use a GPU with **32 GB of VRAM or more** — **RTX 5090 32 GB** is the recommended sweet spot for Studio's NVFP4/FP8 stack, with L40S / RTX 6000 Ada (48 GB) as the high-VRAM step-up and A6000 / A40 (48 GB) as slower budget fallbacks. See [GPU recommendations and tradeoffs](docs/DEPLOY_RUNPOD.md#1-choose-a-gpu).
-3. Launch a pod from the template: **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and attach the Network Volume at `/workspace`.
-4. Open `https://<pod-id>-8790.proxy.runpod.net`.
+One deploy gives you the whole Studio: every model pack (about 230 to 240 GB) downloads on first boot, and there are no environment variables to edit afterwards.
 
-To launch in any datacenter, put the models on a RunPod **Global Volume** mounted at **`/workspace-global`** (change RunPod's default `/workspace` mount path when you attach it) and keep Studio data on a ~50 GB pod volume at `/workspace`. See [Global Volume (deploy anywhere)](docs/DEPLOY_RUNPOD.md#global-volume-deploy-anywhere).
+1. **Before deploying:** accept the license on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy), then create two RunPod secrets named `hf_token` (Hugging Face read token) and `civitai_token` (Civitai API key). The template reads them automatically.
+2. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a GPU with **32 GB of VRAM or more**. **RTX 5090 32 GB** is recommended; see [GPU recommendations and tradeoffs](docs/DEPLOY_RUNPOD.md#reference-choosing-a-gpu).
+3. Storage: attach a **Global Volume** mounted at **`/workspace-global`** (plan for about 300 GB of stored models), or a **300 GB Network Volume** at `/workspace`. The "Nothing mounted at the template's path" warning is expected when you use a Global Volume.
+4. Click **Deploy** and watch the pod logs until `[start] ... Studio is ready on port 8790` appears (roughly 30 to 90 minutes on the first boot while models download). Then open `https://<pod-id>-8790.proxy.runpod.net`.
 
 Full guide: **[docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md)** · Local Docker guide: **[docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md)**
 
@@ -110,7 +110,7 @@ Only port **8790** (Studio) is published. ComfyUI (`8188`) and the LLM server (`
 
 ---
 
-## Network Volume bootstrap
+## Optional bootstrap script
 
 On a pod with the Network Volume mounted at `/workspace`:
 
@@ -120,7 +120,7 @@ curl -fsSL https://raw.githubusercontent.com/IxalonDarkstone/Ixalon-Studio/main/
 python3 setup_runpod_volume.py --workspace /workspace --all
 ```
 
-The script is stdlib-only Python 3. It creates the volume folders, downloads models that have a verified public URL, lists files you must copy yourself, and writes a transparent placeholder `watermark.png`. Details and the model gating audit are in [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md).
+Not needed for a normal deploy, because the pod downloads every model on first boot. The script is stdlib-only Python 3 and is kept for manual repairs. It creates the volume folders, downloads models that have a verified public URL, lists files you must copy yourself, and writes a transparent placeholder `watermark.png`. Details and the model gating audit are in [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md).
 
 ## Get the files
 
@@ -133,7 +133,7 @@ cd Ixalon-Studio
 
 | Document | Contents |
 | --- | --- |
-| [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md) | RunPod deployment: 32 GB+ GPU sizing, Network Volume bootstrap script, model gating audit, environment variables, launch, verification |
+| [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md) | One-pass RunPod deployment: secrets, 32 GB+ GPU sizing, Global or Network Volume, first-boot downloads, model gating audit, environment variable reference |
 | [docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md) | Local GPU Docker Compose: NVIDIA Container Toolkit, `.env.docker`, localhost-only ports, optional Tailscale HTTPS sidecar, studio-only mode |
 | [docs/ARCHITECTURE_AND_FEATURES.md](docs/ARCHITECTURE_AND_FEATURES.md) | Process supervision, VRAM lifecycle and handoff, feature map with the tech stack behind each feature |
 | [docs/WORKFLOW_DIAGRAMS.md](docs/WORKFLOW_DIAGRAMS.md) | Flow diagrams for every image, video, describe, and avatar pipeline |
