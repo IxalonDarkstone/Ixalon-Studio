@@ -2,7 +2,7 @@
 
 This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The image contains Studio, ComfyUI with the Studio custom nodes, `llama-server`, `llama-swap`, and `ffmpeg`. **No model weights are baked into the image**; they live on a RunPod Network Volume mounted at `/workspace`.
 
-> Template link: [Deploy on RunPod](RUNPOD_TEMPLATE_URL_HERE) (placeholder, replaced before publishing).
+> Template link: [Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1) (placeholder, replaced before publishing).
 
 ## 1. Choose a GPU
 
@@ -232,7 +232,7 @@ The bundled Describe prompts are placeholders. To use your own, put `describe_kr
 
 ## 8. Launch from the template
 
-1. Open **[Deploy on RunPod](RUNPOD_TEMPLATE_URL_HERE)**, or create a template manually with:
+1. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1)**, or create a template manually with:
    - **Container Image:** `ghcr.io/ixalondarkstone/ixalon-studio:latest`
    - **Container Disk:** 40 GB
    - **Volume:** your Network Volume, **mount path `/workspace`**

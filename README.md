@@ -12,7 +12,7 @@ It is built for creators who want one consistent interface over several ComfyUI 
 >
 > | Placeholder | Replace with |
 > | --- | --- |
-> | `RUNPOD_TEMPLATE_URL_HERE` | The public RunPod template URL for the Ixalon Studio image |
+> | `https://console.runpod.io/deploy?template=uty91nebu1` | The public RunPod template URL for the Ixalon Studio image |
 > | `RUNPOD_REFERRAL_URL_HERE` | The RunPod referral / affiliate link, if one is used |
 >
 > Also confirm the published image name (`ghcr.io/ixalondarkstone/ixalon-studio:latest` is used throughout as the expected name).
@@ -21,11 +21,11 @@ It is built for creators who want one consistent interface over several ComfyUI 
 
 ## Deploy on RunPod
 
-[![Deploy on RunPod](https://img.shields.io/badge/Deploy%20on-RunPod-673ab7?style=for-the-badge)](RUNPOD_TEMPLATE_URL_HERE)
+[![Deploy on RunPod](https://img.shields.io/badge/Deploy%20on-RunPod-673ab7?style=for-the-badge)](https://console.runpod.io/deploy?template=uty91nebu1)
 
 1. Create a RunPod **Network Volume** (300 GB or more) in the region you will launch pods in.
 2. Populate the volume with the bootstrap script (folders, public model downloads, and a placeholder `watermark.png`). See [Network Volume bootstrap](docs/DEPLOY_RUNPOD.md#4-populate-the-network-volume). Use a GPU with **32 GB of VRAM or more** — **RTX 5090 32 GB** is the recommended sweet spot for Studio's NVFP4/FP8 stack, with L40S / RTX 6000 Ada (48 GB) as the high-VRAM step-up and A6000 / A40 (48 GB) as slower budget fallbacks. See [GPU recommendations and tradeoffs](docs/DEPLOY_RUNPOD.md#1-choose-a-gpu).
-3. Launch a pod from the template: **[Deploy on RunPod](RUNPOD_TEMPLATE_URL_HERE)** and attach the Network Volume at `/workspace`.
+3. Launch a pod from the template: **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1)** and attach the Network Volume at `/workspace`.
 4. Open `https://<pod-id>-8790.proxy.runpod.net`.
 
 Full guide: **[docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md)** · Local Docker guide: **[docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md)**
