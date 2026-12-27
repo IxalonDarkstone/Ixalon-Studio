@@ -124,17 +124,21 @@ def write_placeholder_watermark(dest: Path) -> None:
     dest.write_bytes(png)
 
 
-def create_tree(workspace: Path, manifest: dict) -> list[Path]:
+def create_tree(workspace: Path, manifest: dict, models_root: Path | None = None) -> list[Path]:
     created = []
+    models_root = models_root or (workspace / "models")
     dirs = [workspace / rel for rel in WORKSPACE_DIRS]
+    if models_root != workspace / "models":
+        # Models live elsewhere (e.g. a Global Volume); do not create /workspace/models.
+        dirs = [d for d in dirs if d != workspace / "models"]
     for sub in MODEL_SUBDIRS:
-        dirs.append(workspace / "models" / sub)
+        dirs.append(models_root / sub)
     for pack in (manifest.get("packs") or {}).values():
         for item in pack.get("files") or []:
             target = str(item.get("target") or "").replace("\\", "/").lstrip("/")
             if not target or ".." in Path(target).parts:
                 continue
-            dirs.append((workspace / "models" / target).parent)
+            dirs.append((models_root / target).parent)
     seen = set()
     for d in dirs:
         key = str(d)
@@ -276,6 +280,15 @@ def download_with_urllib(url: str, part: Path, headers: dict[str, str], timeout:
                     log(f"[volume]   {done} bytes")
 
 
+def is_complete(dest: Path) -> bool:
+    """Present when non-empty and no partial marker (<name>.part) sits beside it."""
+    part = dest.with_name(dest.name + ".part")
+    try:
+        return dest.is_file() and dest.stat().st_size > 0 and not part.exists()
+    except OSError:
+        return False
+
+
 def download_file(item: dict, url: str, dest: Path, timeout: int) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(dest.name + ".part")
@@ -295,7 +308,21 @@ def download_file(item: dict, url: str, dest: Path, timeout: int) -> None:
         download_with_urllib(fetch_url, part, headers, timeout)
     if not part.is_file() or part.stat().st_size == 0:
         raise DownloadError("download produced an empty file")
-    part.replace(dest)
+    if not dest.exists():
+        try:
+            part.replace(dest)
+            return
+        except OSError:
+            pass
+    # Object-backed volumes (RunPod Global Volumes) may not support rename:
+    # copy the finished bytes into the final filename, then drop the .part file.
+    # If the copy fails midway, .part is kept so the next run re-checks the file.
+    with part.open("rb") as src, dest.open("wb") as out:
+        shutil.copyfileobj(src, out, 8 * 1024 * 1024)
+    try:
+        part.unlink()
+    except OSError:
+        pass
 
 
 def needs_hf_token(item: dict) -> bool:
@@ -322,7 +349,7 @@ def selected_entries(manifest: dict, packs: list[str]) -> list[dict]:
     return out
 
 
-def preflight_auth(manifest: dict, packs: list[str], workspace: Path, dry_run: bool) -> None:
+def preflight_auth(manifest: dict, packs: list[str], workspace: Path, dry_run: bool, models_root: Path | None = None) -> None:
     """Warn about gated Hugging Face and Civitai entries whose token is missing.
 
     Prints the terms pages to accept first and how to supply tokens. On an
@@ -333,8 +360,8 @@ def preflight_auth(manifest: dict, packs: list[str], workspace: Path, dry_run: b
 
     def missing_file(item: dict) -> bool:
         rel = str(item.get("target") or "").replace("\\", "/").lstrip("/")
-        dest = workspace / "models" / rel
-        return not (dest.is_file() and dest.stat().st_size > 0)
+        dest = (models_root or (workspace / "models")) / rel
+        return not is_complete(dest)
 
     hf_items = [i for i in entries if needs_hf_token(i) and missing_file(i)]
     civ_items = [i for i in entries if needs_civitai_token(i) and missing_file(i)]
@@ -448,6 +475,12 @@ def choose_groups(args: argparse.Namespace) -> list[str]:
 
 def run(args: argparse.Namespace) -> int:
     workspace = Path(args.workspace).expanduser().resolve()
+    if args.models_dir:
+        models_root = Path(args.models_dir).expanduser().resolve()
+    elif os.environ.get("MODELS_DIR", "").strip() not in ("", "/workspace/models"):
+        models_root = Path(os.environ["MODELS_DIR"].strip()).expanduser().resolve()
+    else:
+        models_root = workspace / "models"
     manifest_path = Path(args.manifest).expanduser()
     if not manifest_path.is_file():
         log(f"[volume] ERROR: manifest not found: {manifest_path}")
@@ -460,6 +493,7 @@ def run(args: argparse.Namespace) -> int:
         return 2
 
     log(f"[volume] workspace: {workspace}")
+    log(f"[volume] models dir: {models_root}")
     log(f"[volume] manifest: {manifest_path}")
     log(f"[volume] groups: {', '.join(packs) if packs else 'core (folders only)'}")
     if args.dry_run:
@@ -470,9 +504,9 @@ def run(args: argparse.Namespace) -> int:
     if args.civitai_token:
         os.environ["CIVITAI_TOKEN"] = args.civitai_token.strip()
 
-    preflight_auth(manifest, packs, workspace, args.dry_run)
+    preflight_auth(manifest, packs, workspace, args.dry_run, models_root)
 
-    create_tree(workspace, manifest)
+    create_tree(workspace, manifest, models_root)
 
     wm = workspace / "studio_data" / "watermark.png"
     if wm.is_file() and wm.stat().st_size > 0:
@@ -503,8 +537,8 @@ def run(args: argparse.Namespace) -> int:
             if rel in seen:
                 continue
             seen.add(rel)
-            dest = workspace / "models" / rel
-            if dest.is_file() and dest.stat().st_size > 0:
+            dest = models_root / rel
+            if is_complete(dest):
                 log(f"[volume] [skip] exists: {rel}")
                 summary["skipped"] += 1
                 continue
@@ -548,6 +582,7 @@ def run(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Populate a RunPod Network Volume for Ixalon Studio")
     ap.add_argument("--workspace", default=os.environ.get("WORKSPACE", "/workspace"), help="Volume root (default: /workspace)")
+    ap.add_argument("--models-dir", default=None, help="Model root (default: MODELS_DIR env if set to a non-default path, else <workspace>/models). Use /workspace-global/models for a RunPod Global Volume.")
     ap.add_argument("--manifest", default=str(HERE / "models.manifest.json"), help="Path to models.manifest.json")
     ap.add_argument("--group", default=None, help="Comma-separated groups: core, krea, anima, wan, h3, upscale, edit, llm, all")
     ap.add_argument("--all", action="store_true", help="Download every pack")

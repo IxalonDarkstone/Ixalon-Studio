@@ -225,6 +225,7 @@ The bundled Describe prompts are placeholders. To use your own, put `describe_kr
 | `LLAMA_EXTRA_ARGS` | empty | Extra `llama-server` flags. |
 | `STUDIO_DATA_DIR` | `/workspace/studio_data` | Studio settings and data. |
 | `MODELS_DIR` | `/workspace/models` | Model root. |
+| `MODELS_LOCATION` | `auto` | `auto` uses `/workspace-global/models` when a Global Volume is attached at `/workspace-global`, otherwise `/workspace/models`. `global` or `workspace` forces one. A `MODELS_DIR` other than `/workspace/models` overrides this. |
 | `COMFY_OUTPUT_DIR` / `STUDIO_OUTPUT_DIR` | `/workspace/output` / `/workspace/output/studio` | Output folders. |
 | `STUDIO_DISABLE_CHARACTER_SWAP` | `1` | Character Swap is not included in the public image; leave this at `1`. |
 | `ENABLE_*` | `0` | Optional startup model manifest checks per pack. |
@@ -264,6 +265,30 @@ The RunPod proxy URL is reachable by anyone who knows it unless you restrict acc
 - [ ] Run one Describe on that image.
 - [ ] Run one short Wan 2.2 or MiniMax H3 animation.
 - [ ] Download a Library selection as ZIP before stopping the pod if you want a local copy.
+
+## Global Volume (deploy anywhere)
+
+A regional Network Volume ties your pods to one datacenter. A RunPod **Global Volume** is region-independent: it mounts at `/workspace-global` in any datacenter, so you can launch wherever a 32 GB+ GPU (for example an RTX 5090) is free. Global Volumes are object-backed and tuned for reads, which suits model weights.
+
+- **Models go on the Global Volume** under `/workspace-global/models/`. With the default `MODELS_LOCATION=auto`, the container uses `/workspace-global/models` whenever `/workspace-global` is attached, and `/workspace/models` otherwise. The pod log prints `[start] Model root: ...` with the choice. ComfyUI, `llama-swap` / `llama-server` (`llm/`), and the `ENABLE_*` pack downloader all use that folder.
+- **Studio data stays on `/workspace`**: settings, the Library index, SQLite data, runs, Describe prompts, outputs, and ComfyUI temp/user folders. Global Volumes have no file locking or atomic renames, so they are not used for data that is written constantly. Keep a pod volume disk or a small Network Volume at `/workspace` for this.
+- **Cost:** the first 100 GB of a Global Volume are free, then about $0.09 per GB per month, plus small request fees. The full model set is about 240 GB.
+- **Speed:** the first load of each model is slower than from a regional Network Volume, because the file is read over the network from object storage. Later loads in the same session benefit from caching.
+
+Setup:
+
+1. Create a Global Volume in **Storage** sized for your model packs (300 GB covers everything).
+2. Attach it when deploying the template, and keep `/workspace` as the pod volume or Network Volume mount.
+3. Leave `MODELS_LOCATION=auto`. Set `MODELS_LOCATION=global` or `MODELS_LOCATION=workspace` to force a location, or set `MODELS_DIR` to a custom path (any value other than `/workspace/models` wins over `MODELS_LOCATION`).
+4. Populate the models from a pod that has the Global Volume attached, either by enabling the `ENABLE_*` packs (the startup downloader writes to the resolved model root) or with the bootstrap script:
+
+```bash
+python3 setup_runpod_volume.py --workspace /workspace --models-dir /workspace-global/models --all
+```
+
+The downloaders are safe on object storage: they write to the final filename or copy a finished `.part` file into place instead of relying on rename, and they skip files that already exist and have no partial-download marker, so restarts do not download again.
+
+**When to choose a regional Network Volume instead:** you always launch in the same region and that region usually has your GPU available, you want the fastest model loads, or you want one volume that holds both models and Studio data. Use a Global Volume when GPU availability across regions matters more than first-load speed.
 
 ## Stopping and data
 
