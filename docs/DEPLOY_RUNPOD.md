@@ -1,6 +1,6 @@
 # Deploy Ixalon Studio on RunPod
 
-This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The image contains Studio, ComfyUI with the Studio custom nodes, `llama-server`, `llama-swap`, and `ffmpeg`. **No model weights are baked into the image.** On first boot the pod downloads **every model pack** (Krea, Anima, Wan 2.2, MiniMax H3, upscalers, Image Edit, and the local LLM), about 230 to 240 GB in total. You deploy once and wait; there is nothing to edit or switch on afterwards.
+This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The image contains Studio, ComfyUI with the Studio custom nodes, `llama-server`, `llama-swap`, and `ffmpeg`. **No model weights are baked into the image.** On first boot the pod downloads **every model pack** (Krea, Anima, Wan 2.2, MiniMax H3, upscalers, Image Edit, and the local LLM), about 245 to 250 GB in total. You deploy once and wait; there is nothing to edit or switch on afterwards.
 
 > Deploy link: [Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p) (template **Ixalon Studio**, `uty91nebu1`). New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p).
 
@@ -46,7 +46,7 @@ With a Global Volume, Studio data (settings, Library, runs, outputs) lives on th
    - `[models] [...] pack <name> finished` as each pack completes
    - `[models] ===== download summary =====`, which lists anything skipped or failed
    - `[start] [...] Studio is ready on port 8790` and `Total elapsed from container start to Studio ready: ...`
-3. The first boot downloads about 230 to 240 GB. Expect roughly **30 to 90 minutes**, depending on download speed; later starts skip files that are already there and take a few minutes.
+3. The first boot downloads about 245 to 250 GB. Expect roughly **30 to 90 minutes**, depending on download speed; later starts skip files that are already there and take a few minutes.
 4. Open the pod's HTTP service on port **8790**: `https://<pod-id>-8790.proxy.runpod.net`.
 
 The RunPod proxy URL is reachable by anyone who knows it unless you restrict access. Treat the pod ID as sensitive, and stop or terminate pods you are not using.
@@ -111,7 +111,7 @@ Live checks on December 26, 2026:
 - Hugging Face model API `gated` field, plus an unauthenticated `HEAD` of the resolve URL. `302` means the file redirected to the CDN without a token. `401` means the download needs login or accepted terms.
 - Civitai model and version API responses confirmed each model id, version id, and upstream filename. Unauthenticated requests to each Civitai download URL returned `401`, so `CIVITAI_TOKEN` is required.
 
-Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safetensors` and `video_depth_anything/video_depth_anything_vits.pth` (only used by Character Swap, which is not in the public image), and `diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors`.
+Not in the public manifest: LoRAs in a folder whose name ends in "mine" and LoRAs whose filename starts with "ix" (the private custom LoRAs), `sec/SeC-4B-fp16.safetensors` and `video_depth_anything/video_depth_anything_vits.pth` (only used by Character Swap, which is not in the public image), and four public LoRAs with no public download found: `KreaReal/Krea_Amateur_V4`, `KreaChar/2mia_v1`, `AnimaMine2/MM_painterly_anima_v1`, and `AnimaMine2/vicineko_anima_v1`. Public-image mode hides those LoRAs.
 
 | Pack | File | Bootstrap manifest | Upstream check | Result |
 | --- | --- | --- | --- | --- |
@@ -128,8 +128,30 @@ Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safe
 | Krea | `loras/KreaSlider/age_krea2_loraholic.safetensors` | Civitai download | Civitai model 2533032, version 3067659, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
 | Krea | `loras/KreaNew/NIJI_MAGIC_v1.safetensors` | Civitai download | Civitai model 2875326, version 3249126 (Krea 2), used by the Krea Anime style | Civitai, `CIVITAI_TOKEN` required |
 | Krea | `loras/KreaReal/Verite_realism.safetensors` | Civitai download | Civitai model 2725430, version 3431552 (Krea 2, primary file `Verite_realism.safetensors`), used by the Krea Anime style | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/KreaSlider/penis_size_krea2_v2_loraholic.safetensors` | Civitai download | Civitai penis size slider (model 2687793, version 3154138, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/KreaSlider/wetness_krea2_loraholic.safetensors` | Civitai download | Civitai wetness slider (model 2738333, version 3079282, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/KreaConcept/m99_labiaplasty_pussy_8a_krea2.safetensors` | Civitai download | Civitai labiaplasty (model 112299, version 3168285, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/KreaSlider/penis_girth_krea2_loraholic.safetensors` | Civitai download | Civitai penis girth slider (model 2788500, version 3142123, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/Krea/lezpovlicking_v1.safetensors` | Civitai download | Civitai lez pov licking (model 2789427, version 3143279, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/Krea/snofs_krea_v1_4.safetensors` | Civitai download | Civitai SNOFS Krea v1.4 (model 1972981, version 3290120, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `vae/Wan2_1_VAE_bf16.safetensors` | Hugging Face download | Hugging Face Kijai/WanVideo_comfy (Wan2_1_VAE_bf16.safetensors, SHA256 matches the local file) | Public Hugging Face |
 | Anima | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors` | Hugging Face download | `darksidewalker/DaSiWa-Anima`, `Non-Distilled/dasiwaAnima_obsidianArchivesV2-bf16.safetensors`, gated=false, HEAD 302; saved under the Studio filename | Public Hugging Face |
 | Anima | `text_encoders/anima_baseV10_txt.safetensors` | Hugging Face download | `B0rghese/anima_baseV10_txt`, gated=false, HEAD 302 | Public Hugging Face |
+| Anima | `diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors` | Civitai download | Civitai Real Dream, Anima Turbo V2 (model 153568, version 3033370, Anima; SHA256 matches the local file) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/AnimaSlider/MatureFemaleSliderAnima.safetensors` | Civitai download | Civitai Mature Female Slider Anima (model 2118055, version 2979797, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/AnimaHentai/Hentai_Studio_Quality_Anima-step00001300.safetensors` | Civitai download | Civitai Hentai Studio Quality Anima (model 1459030, version 2814440, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Anima/BuAnime_NSFW_Style_Anima_BuAnimeV2.safetensors` | Civitai download | Civitai BuAnime NSFW Style Anima (model 2645819, version 3301514, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Anima/NM_Style_Inker_comics_v2.safetensors` | Civitai download | Civitai NM Style Inker comics (model 2822638, version 3184095, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Anima/NM_Style_Sciamano240.safetensors` | Civitai download | Civitai NM Style Sciamano (model 2840729, version 3206698, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Anima/SmoothPaintMix Anima.safetensors` | Civitai download | Civitai SmoothPaintMix Anima (model 2556842, version 3351520, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Anima/TPG_ANIMA_PrettyStyleLora_02.safetensors` | Civitai download | Civitai TPG Anima Pretty Style (model 2932718, version 3319432, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Anima/dreamy_hentai_v3.safetensors` | Civitai download | Civitai Dreamy Hentai v3 (model 2677763, version 3295957, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Anima/Melkor_Mancin_Style_V6_20_Anima.safetensors` | Hugging Face download | Hugging Face Holynou/Melkor_Mancin_Style_V6_20_Anima (Melkor_Mancin_Style_V6_20_Anima.safetensors, SHA256 matches the local file) | Public Hugging Face |
+| Anima | `loras/Animareal/Hyperrealistic_Anima.safetensors` | Civitai download | Civitai Hyperrealistic Anima (model 626603, version 3047431, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Animareal/Realistic_studio_Anima_epoch_9.safetensors` | Civitai download | Civitai Realistic studio Anima (model 1426727, version 3104521, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Animareal/lenovo_ultrareal_anima_base1.safetensors` | Civitai download | Civitai Lenovo UltraReal Anima (model 1662740, version 2973386, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Animareal/realistic-anima-nikastyle-anima-base-epoch-08.safetensors` | Civitai download | Civitai Nika style realistic Anima (model 1426727, version 3416267, Anima) | Civitai, `CIVITAI_TOKEN` required |
+| Anima | `loras/Animareal/realistic_dim128_rd_anima_baseV1_0.safetensors` | Civitai download | Civitai realistic dim128 Anima (model 2841972, version 3209483, Anima) | Civitai, `CIVITAI_TOKEN` required |
 | Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors` | Civitai download | Civitai model 1981116 (DaSiWa WAN 2.2 I2V 14B Lightspeed), version 2953474 SnatchKiss High v11, primary fp8 file, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
 | Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissLowV11.safetensors` | Civitai download | Civitai model 1981116 (DaSiWa WAN 2.2 I2V 14B Lightspeed), version 2953485 SnatchKiss Low v11, primary fp8 file, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
 | Wan | `text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors` | Hugging Face download | `Comfy-Org/Wan-2.1`, gated=false, HEAD 302 | Public Hugging Face |
@@ -149,6 +171,8 @@ Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safe
 | MiniMax H3 | `vae/minimax_h3_video_vae_fp16.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
 | MiniMax H3 | `vae/minimax_h3_video_vae_int8_convrot.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
 | MiniMax H3 | `vae/minimax_h3_audio_vae_fp32.safetensors` | Hugging Face download | `Comfy-Org/MiniMax-H3`, gated=false, HEAD 302 | Public Hugging Face |
+| MiniMax H3 | `loras/minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors` | Civitai download | Civitai MiniMax H3 turbo 4-step (model 2837571, version 3275758, MiniMax H3) | Civitai, `CIVITAI_TOKEN` required |
+| MiniMax H3 | `loras/minimax-h3/MysticXXX_MMH3-V4.safetensors` | Civitai download | Civitai MysticXXX MMH3 V4 (model 2856467, version 3266628, MiniMax H3; primary file MysticXXX_MMH3-V4.safetensors) | Civitai, `CIVITAI_TOKEN` required |
 | Upscale | `latent_upscale_models/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors` | Hugging Face download | `LBH-123-AI/Minimax_h3_latent_Upscaler`, gated=false, HEAD 302 | Public Hugging Face |
 | Upscale | `loras/minimax-h3/minimax_h3_open_regenerate_2k_r128_comfyui_bf16.safetensors` | Hugging Face download | `father558/H3-Open-Regenerate-2K-ComfyUI-r128`, gated=false, HEAD 302 | Public Hugging Face |
 | Upscale | `vae/sol_h3_vae.safetensors` | Hugging Face download | `Efficient-Large-Model/Sol-H3-VAE`, gated=false, HEAD 302 | Public Hugging Face |
@@ -158,6 +182,16 @@ Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safe
 | Edit | `vae/flux2-vae.safetensors` | Hugging Face download | `ideogram-ai/Ideogram-4.6-dev-Comfy`, `vae/flux2-vae.safetensors`, gated=auto, HEAD 401 | Gated Hugging Face (`HF_TOKEN` after accepting terms) |
 | Edit | `text_encoders/qwen3-vl-4b-heretic.safetensors` | Hugging Face download | `DreamFast/Qwen3-VL-4b-Heretic-ComfyUI`, gated=false, HEAD 302 | Public Hugging Face |
 | Edit | `text_encoders/qwen3-vl-8b-instruct-abliterated.safetensors` | Hugging Face download | `Aragduhl/Huihui-Qwen3-VL-8B-Instruct-abliterated-comfy`, single-file ComfyUI merge of `huihui-ai/Huihui-Qwen3-VL-8B-Instruct-abliterated`, gated=false, HEAD 302; saved under the Studio filename | Public Hugging Face |
+| Edit | `loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors` | Civitai download | Civitai Ideogram 4.6 magic prompt LoRA (model 3079137, version 3510147, Ideogram 4.0; fileId 3425440 because the primary file is the INT8 checkpoint) | Civitai, `CIVITAI_TOKEN` required |
+| Edit | `loras/ID46dev_NB3_000001400.safetensors` | Hugging Face download | Hugging Face rdg0409/ideogram-4.6-dev-skin-texture-lora (ID46dev_NB3_000001400.safetensors, SHA256 matches the local file) | Public Hugging Face |
+| Edit | `loras/ideogram/2step.safetensors` | Hugging Face download | Hugging Face linoyts/Ideogram-4.6-dev-DMD2-2steps (pytorch_lora_weights.safetensors, SHA256 matches the local file) | Public Hugging Face |
+| Edit | `loras/ideogram/snofs_ideogram_v1_1.safetensors` | Civitai download | Civitai SNOFS Ideogram v1.1 (model 2781404, version 3132574) | Civitai, `CIVITAI_TOKEN` required |
+| Edit | `loras/ideogram/Realism_Engine_Ideogram_4_6_V1.safetensors` | Civitai download | Civitai Realism Engine Ideogram 4.6 (model 2688234, version 3511413) | Civitai, `CIVITAI_TOKEN` required |
+| Edit | `loras/Krea/QuadView_krea2_v1.safetensors` | Civitai download | Civitai Krea 2 - 4 Views (model 2764727, version 3184635, Krea 2; primary file krea2_4panel.safetensors, SHA256 matches the local file) | Civitai, `CIVITAI_TOKEN` required |
+| Edit | `loras/KreaSlider/snofs_photoSlider_000000200.safetensors` | Civitai download | Civitai SNOFS photo slider (model 2823820, version 3185533, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Edit | `loras/KreaReal/Best Skin V1.safetensors` | Civitai download | Civitai Best Skin V1 (model 2841485, version 3207642, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Edit | `loras/KreaConcept/kr2_slider_hair-conditioner_b.safetensors` | Civitai download | Civitai hair conditioner slider (model 2993149, version 3394315, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
+| Edit | `loras/KreaSlider/vellusHairPeachFuzz_v1.safetensors` | Civitai download | Civitai vellus hair peach fuzz (model 3032176, version 3444830, Krea 2) | Civitai, `CIVITAI_TOKEN` required |
 | LLM | `llm/gemstrike-gemma4.gguf` | Hugging Face download | `UltimateIntent/GemStrike-31B-GGUF`, `GemStrike-31B-Q4_K_M.gguf`, gated=false, HEAD 302; saved as `llm/gemstrike-gemma4.gguf` | Public Hugging Face |
 | LLM | `llm/gemma-4-31B-it-mmproj.gguf` | Hugging Face download | `google/gemma-4-31B-it-qat-q4_0-gguf`, gated=false, HEAD 302 | Public Hugging Face |
 

@@ -113,6 +113,68 @@
           "gated": false,
           "auth_required": true,
           "terms_url": "https://civitai.com/models/2725430"
+        },
+        {
+          "target": "loras/KreaSlider/penis_size_krea2_v2_loraholic.safetensors",
+          "url": "https://civitai.com/api/download/models/3154138",
+          "source_hint": "Civitai penis size slider (model 2687793, version 3154138, Krea 2) / local loras/KreaSlider/penis_size_krea2_v2_loraholic.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2687793"
+        },
+        {
+          "target": "loras/KreaSlider/wetness_krea2_loraholic.safetensors",
+          "url": "https://civitai.com/api/download/models/3079282",
+          "source_hint": "Civitai wetness slider (model 2738333, version 3079282, Krea 2) / local loras/KreaSlider/wetness_krea2_loraholic.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2738333"
+        },
+        {
+          "target": "loras/KreaConcept/m99_labiaplasty_pussy_8a_krea2.safetensors",
+          "url": "https://civitai.com/api/download/models/3168285",
+          "source_hint": "Civitai labiaplasty (model 112299, version 3168285, Krea 2) / local loras/KreaConcept/m99_labiaplasty_pussy_8a_krea2.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/112299"
+        },
+        {
+          "target": "loras/KreaSlider/penis_girth_krea2_loraholic.safetensors",
+          "url": "https://civitai.com/api/download/models/3142123",
+          "source_hint": "Civitai penis girth slider (model 2788500, version 3142123, Krea 2) / local loras/KreaSlider/penis_girth_krea2_loraholic.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2788500"
+        },
+        {
+          "target": "loras/Krea/lezpovlicking_v1.safetensors",
+          "url": "https://civitai.com/api/download/models/3143279",
+          "source_hint": "Civitai lez pov licking (model 2789427, version 3143279, Krea 2) / local loras/Krea/lezpovlicking_v1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2789427"
+        },
+        {
+          "target": "loras/Krea/snofs_krea_v1_4.safetensors",
+          "url": "https://civitai.com/api/download/models/3290120",
+          "source_hint": "Civitai SNOFS Krea v1.4 (model 1972981, version 3290120, Krea 2) / local loras/Krea/snofs_krea_v1_4.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1972981"
+        },
+        {
+          "target": "vae/Wan2_1_VAE_bf16.safetensors",
+          "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1_VAE_bf16.safetensors",
+          "source_hint": "Hugging Face Kijai/WanVideo_comfy (Wan2_1_VAE_bf16.safetensors, SHA256 matches the local file); saved as vae/Wan2_1_VAE_bf16.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Kijai/WanVideo_comfy"
         }
       ]
     },
@@ -143,6 +205,140 @@
           "host": "huggingface",
           "gated": false,
           "terms_url": "https://huggingface.co/Comfy-Org/Krea-2"
+        },
+        {
+          "target": "diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors",
+          "url": "https://civitai.com/api/download/models/3033370",
+          "source_hint": "Civitai Real Dream, Anima Turbo V2 (model 153568, version 3033370, Anima; SHA256 matches the local file) / local diffusion_models/Anima/real-dream-turbo-2-anima_bf16.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/153568"
+        },
+        {
+          "target": "loras/AnimaSlider/MatureFemaleSliderAnima.safetensors",
+          "url": "https://civitai.com/api/download/models/2979797",
+          "source_hint": "Civitai Mature Female Slider Anima (model 2118055, version 2979797, Anima) / local loras/AnimaSlider/MatureFemaleSliderAnima.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2118055"
+        },
+        {
+          "target": "loras/AnimaHentai/Hentai_Studio_Quality_Anima-step00001300.safetensors",
+          "url": "https://civitai.com/api/download/models/2814440",
+          "source_hint": "Civitai Hentai Studio Quality Anima (model 1459030, version 2814440, Anima) / local loras/AnimaHentai/Hentai_Studio_Quality_Anima-step00001300.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1459030"
+        },
+        {
+          "target": "loras/Anima/BuAnime_NSFW_Style_Anima_BuAnimeV2.safetensors",
+          "url": "https://civitai.com/api/download/models/3301514",
+          "source_hint": "Civitai BuAnime NSFW Style Anima (model 2645819, version 3301514, Anima) / local loras/Anima/BuAnime_NSFW_Style_Anima_BuAnimeV2.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2645819"
+        },
+        {
+          "target": "loras/Anima/NM_Style_Inker_comics_v2.safetensors",
+          "url": "https://civitai.com/api/download/models/3184095",
+          "source_hint": "Civitai NM Style Inker comics (model 2822638, version 3184095, Anima) / local loras/Anima/NM_Style_Inker_comics_v2.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2822638"
+        },
+        {
+          "target": "loras/Anima/NM_Style_Sciamano240.safetensors",
+          "url": "https://civitai.com/api/download/models/3206698",
+          "source_hint": "Civitai NM Style Sciamano (model 2840729, version 3206698, Anima) / local loras/Anima/NM_Style_Sciamano240.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2840729"
+        },
+        {
+          "target": "loras/Anima/SmoothPaintMix Anima.safetensors",
+          "url": "https://civitai.com/api/download/models/3351520",
+          "source_hint": "Civitai SmoothPaintMix Anima (model 2556842, version 3351520, Anima) / local loras/Anima/SmoothPaintMix Anima.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2556842"
+        },
+        {
+          "target": "loras/Anima/TPG_ANIMA_PrettyStyleLora_02.safetensors",
+          "url": "https://civitai.com/api/download/models/3319432",
+          "source_hint": "Civitai TPG Anima Pretty Style (model 2932718, version 3319432, Anima) / local loras/Anima/TPG_ANIMA_PrettyStyleLora_02.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2932718"
+        },
+        {
+          "target": "loras/Anima/dreamy_hentai_v3.safetensors",
+          "url": "https://civitai.com/api/download/models/3295957",
+          "source_hint": "Civitai Dreamy Hentai v3 (model 2677763, version 3295957, Anima) / local loras/Anima/dreamy_hentai_v3.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2677763"
+        },
+        {
+          "target": "loras/Anima/Melkor_Mancin_Style_V6_20_Anima.safetensors",
+          "url": "https://huggingface.co/Holynou/Melkor_Mancin_Style_V6_20_Anima/resolve/main/Melkor_Mancin_Style_V6_20_Anima.safetensors",
+          "source_hint": "Hugging Face Holynou/Melkor_Mancin_Style_V6_20_Anima (Melkor_Mancin_Style_V6_20_Anima.safetensors, SHA256 matches the local file); saved as loras/Anima/Melkor_Mancin_Style_V6_20_Anima.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/Holynou/Melkor_Mancin_Style_V6_20_Anima"
+        },
+        {
+          "target": "loras/Animareal/Hyperrealistic_Anima.safetensors",
+          "url": "https://civitai.com/api/download/models/3047431",
+          "source_hint": "Civitai Hyperrealistic Anima (model 626603, version 3047431, Anima) / local loras/Animareal/Hyperrealistic_Anima.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/626603"
+        },
+        {
+          "target": "loras/Animareal/Realistic_studio_Anima_epoch_9.safetensors",
+          "url": "https://civitai.com/api/download/models/3104521",
+          "source_hint": "Civitai Realistic studio Anima (model 1426727, version 3104521, Anima) / local loras/Animareal/Realistic_studio_Anima_epoch_9.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1426727"
+        },
+        {
+          "target": "loras/Animareal/lenovo_ultrareal_anima_base1.safetensors",
+          "url": "https://civitai.com/api/download/models/2973386",
+          "source_hint": "Civitai Lenovo UltraReal Anima (model 1662740, version 2973386, Anima) / local loras/Animareal/lenovo_ultrareal_anima_base1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1662740"
+        },
+        {
+          "target": "loras/Animareal/realistic-anima-nikastyle-anima-base-epoch-08.safetensors",
+          "url": "https://civitai.com/api/download/models/3416267",
+          "source_hint": "Civitai Nika style realistic Anima (model 1426727, version 3416267, Anima) / local loras/Animareal/realistic-anima-nikastyle-anima-base-epoch-08.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/1426727"
+        },
+        {
+          "target": "loras/Animareal/realistic_dim128_rd_anima_baseV1_0.safetensors",
+          "url": "https://civitai.com/api/download/models/3209483",
+          "source_hint": "Civitai realistic dim128 Anima (model 2841972, version 3209483, Anima) / local loras/Animareal/realistic_dim128_rd_anima_baseV1_0.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2841972"
         }
       ]
     },
@@ -318,6 +514,24 @@
           "host": "huggingface",
           "gated": false,
           "terms_url": "https://huggingface.co/Comfy-Org/MiniMax-H3"
+        },
+        {
+          "target": "loras/minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors",
+          "url": "https://civitai.com/api/download/models/3275758",
+          "source_hint": "Civitai MiniMax H3 turbo 4-step (model 2837571, version 3275758, MiniMax H3) / local loras/minimax_h3_fl2v_turbo_4step_v1.1_768p_comfyui_bf16.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2837571"
+        },
+        {
+          "target": "loras/minimax-h3/MysticXXX_MMH3-V4.safetensors",
+          "url": "https://civitai.com/api/download/models/3266628",
+          "source_hint": "Civitai MysticXXX MMH3 V4 (model 2856467, version 3266628, MiniMax H3; primary file MysticXXX_MMH3-V4.safetensors) / local loras/minimax-h3/MysticXXX_MMH3-V4.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2856467"
         }
       ]
     },
@@ -402,6 +616,94 @@
           "host": "huggingface",
           "gated": false,
           "terms_url": "https://huggingface.co/Aragduhl/Huihui-Qwen3-VL-8B-Instruct-abliterated-comfy"
+        },
+        {
+          "target": "loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+          "url": "https://civitai.com/api/download/models/3510147?fileId=3425440",
+          "source_hint": "Civitai Ideogram 4.6 magic prompt LoRA (model 3079137, version 3510147, Ideogram 4.0; fileId 3425440 because the primary file is the INT8 checkpoint) / local loras/qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/3079137"
+        },
+        {
+          "target": "loras/ID46dev_NB3_000001400.safetensors",
+          "url": "https://huggingface.co/rdg0409/ideogram-4.6-dev-skin-texture-lora/resolve/main/ID46dev_NB3_000001400.safetensors",
+          "source_hint": "Hugging Face rdg0409/ideogram-4.6-dev-skin-texture-lora (ID46dev_NB3_000001400.safetensors, SHA256 matches the local file); saved as loras/ID46dev_NB3_000001400.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/rdg0409/ideogram-4.6-dev-skin-texture-lora"
+        },
+        {
+          "target": "loras/ideogram/2step.safetensors",
+          "url": "https://huggingface.co/linoyts/Ideogram-4.6-dev-DMD2-2steps/resolve/main/pytorch_lora_weights.safetensors",
+          "source_hint": "Hugging Face linoyts/Ideogram-4.6-dev-DMD2-2steps (pytorch_lora_weights.safetensors, SHA256 matches the local file); saved as loras/ideogram/2step.safetensors",
+          "host": "huggingface",
+          "gated": false,
+          "terms_url": "https://huggingface.co/linoyts/Ideogram-4.6-dev-DMD2-2steps"
+        },
+        {
+          "target": "loras/ideogram/snofs_ideogram_v1_1.safetensors",
+          "url": "https://civitai.com/api/download/models/3132574",
+          "source_hint": "Civitai SNOFS Ideogram v1.1 (model 2781404, version 3132574) / local loras/ideogram/snofs_ideogram_v1_1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2781404"
+        },
+        {
+          "target": "loras/ideogram/Realism_Engine_Ideogram_4_6_V1.safetensors",
+          "url": "https://civitai.com/api/download/models/3511413",
+          "source_hint": "Civitai Realism Engine Ideogram 4.6 (model 2688234, version 3511413) / local loras/ideogram/Realism_Engine_Ideogram_4_6_V1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2688234"
+        },
+        {
+          "target": "loras/Krea/QuadView_krea2_v1.safetensors",
+          "url": "https://civitai.com/api/download/models/3184635",
+          "source_hint": "Civitai Krea 2 - 4 Views (model 2764727, version 3184635, Krea 2; primary file krea2_4panel.safetensors, SHA256 matches the local file) / local loras/Krea/QuadView_krea2_v1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2764727"
+        },
+        {
+          "target": "loras/KreaSlider/snofs_photoSlider_000000200.safetensors",
+          "url": "https://civitai.com/api/download/models/3185533",
+          "source_hint": "Civitai SNOFS photo slider (model 2823820, version 3185533, Krea 2) / local loras/KreaSlider/snofs_photoSlider_000000200.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2823820"
+        },
+        {
+          "target": "loras/KreaReal/Best Skin V1.safetensors",
+          "url": "https://civitai.com/api/download/models/3207642",
+          "source_hint": "Civitai Best Skin V1 (model 2841485, version 3207642, Krea 2) / local loras/KreaReal/Best Skin V1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2841485"
+        },
+        {
+          "target": "loras/KreaConcept/kr2_slider_hair-conditioner_b.safetensors",
+          "url": "https://civitai.com/api/download/models/3394315",
+          "source_hint": "Civitai hair conditioner slider (model 2993149, version 3394315, Krea 2) / local loras/KreaConcept/kr2_slider_hair-conditioner_b.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2993149"
+        },
+        {
+          "target": "loras/KreaSlider/vellusHairPeachFuzz_v1.safetensors",
+          "url": "https://civitai.com/api/download/models/3444830",
+          "source_hint": "Civitai vellus hair peach fuzz (model 3032176, version 3444830, Krea 2) / local loras/KreaSlider/vellusHairPeachFuzz_v1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/3032176"
         }
       ]
     },
