@@ -204,6 +204,9 @@ You do not need to change any of these for a normal deploy.
 | `STUDIO_DATA_DIR`, `STUDIO_RUNS_DIR`, `DESCRIBE_PROMPT_DIR` | `/workspace/studio_data`, `/workspace/studio_data/runs`, `/workspace/studio_data/prompts` | Studio data folders. |
 | `COMFY_OUTPUT_DIR` / `STUDIO_OUTPUT_DIR` | `/workspace/output` / `/workspace/output/studio` | Output folders. |
 | `STUDIO_DISABLE_CHARACTER_SWAP` | `1` | Character Swap is not included in the public image; leave this at `1`. |
+| `ARIA2_CONNECTIONS` | not set (defaults to `16`) | Connections per file for aria2c (`-x` and `-s`). aria2c allows at most 16. |
+| `ARIA2_MIN_SPLIT` | not set (defaults to `32M`) | Minimum piece size for splitting a file across connections (aria2c `-k`). |
+| `MODEL_DOWNLOAD_PARALLEL` | not set (defaults to `2`) | How many model files download at the same time. |
 
 ## Reference: optional bootstrap script
 
