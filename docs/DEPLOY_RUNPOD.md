@@ -111,7 +111,7 @@ Live checks on December 26, 2026:
 - Hugging Face model API `gated` field, plus an unauthenticated `HEAD` of the resolve URL. `302` means the file redirected to the CDN without a token. `401` means the download needs login or accepted terms.
 - Civitai model and version API responses confirmed each model id, version id, and upstream filename. Unauthenticated requests to each Civitai download URL returned `401`, so `CIVITAI_TOKEN` is required.
 
-Not in the public manifest: LoRAs in a folder whose name ends in "mine" and LoRAs whose filename starts with "ix" (the private custom LoRAs), `sec/SeC-4B-fp16.safetensors` and `video_depth_anything/video_depth_anything_vits.pth` (only used by Character Swap, which is not in the public image), and four public LoRAs with no public download found: `KreaReal/Krea_Amateur_V4`, `KreaChar/2mia_v1`, `AnimaMine2/MM_painterly_anima_v1`, and `AnimaMine2/vicineko_anima_v1`. Public-image mode hides those LoRAs.
+Not in the public manifest: private LoRAs, meaning any LoRA in a folder whose name contains "mine" (for example `AnimaMine2`), any LoRA whose filename starts with "ix", and any LoRA in the `KreaChar` folder; `sec/SeC-4B-fp16.safetensors` and `video_depth_anything/video_depth_anything_vits.pth` (only used by Character Swap, which is not in the public image); and `KreaReal/Krea_Amateur_V4`, a public LoRA with no public download found. Public-image mode hides those LoRAs.
 
 | Pack | File | Bootstrap manifest | Upstream check | Result |
 | --- | --- | --- | --- | --- |
