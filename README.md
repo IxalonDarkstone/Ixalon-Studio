@@ -6,17 +6,6 @@ Repository: [`IxalonDarkstone/Ixalon-Studio`](https://github.com/IxalonDarkstone
 
 It is built for creators who want one consistent interface over several ComfyUI pipelines, running either on their own GPU workstation in Docker or on a rented RunPod GPU pod, with all models, outputs, and settings kept on a persistent volume.
 
-> **Before publishing this repository**
->
-> Two placeholders must be replaced:
->
-> | Placeholder | Replace with |
-> | --- | --- |
-> | `https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p` | The public RunPod template URL for the Ixalon Studio image |
-> | `https://runpod.io?ref=6hkhj57p` | The RunPod referral / affiliate link, if one is used |
->
-> Also confirm the published image name (`ghcr.io/ixalondarkstone/ixalon-studio:latest` is used throughout as the expected name).
-
 ---
 
 ## Deploy on RunPod
