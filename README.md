@@ -17,7 +17,7 @@ It is built for creators who want one consistent interface over several ComfyUI 
 3. Launch a pod from the template: **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and attach the Network Volume at `/workspace`.
 4. Open `https://<pod-id>-8790.proxy.runpod.net`.
 
-To launch in any datacenter, put the models on a RunPod **Global Volume** (`/workspace-global/models`) and keep Studio data on `/workspace`. See [Global Volume (deploy anywhere)](docs/DEPLOY_RUNPOD.md#global-volume-deploy-anywhere).
+To launch in any datacenter, put the models on a RunPod **Global Volume** mounted at **`/workspace-global`** (change RunPod's default `/workspace` mount path when you attach it) and keep Studio data on a ~50 GB pod volume at `/workspace`. See [Global Volume (deploy anywhere)](docs/DEPLOY_RUNPOD.md#global-volume-deploy-anywhere).
 
 Full guide: **[docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md)** · Local Docker guide: **[docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md)**
 

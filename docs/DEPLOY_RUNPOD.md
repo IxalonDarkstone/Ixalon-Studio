@@ -277,10 +277,12 @@ A regional Network Volume ties your pods to one datacenter. A RunPod **Global Vo
 
 Setup:
 
-1. Create a Global Volume in **Storage** sized for your model packs (300 GB covers everything).
-2. Attach it when deploying the template, and keep `/workspace` as the pod volume or Network Volume mount.
-3. Leave `MODELS_LOCATION=auto`. Set `MODELS_LOCATION=global` or `MODELS_LOCATION=workspace` to force a location, or set `MODELS_DIR` to a custom path (any value other than `/workspace/models` wins over `MODELS_LOCATION`).
-4. Populate the models from a pod that has the Global Volume attached, either by enabling the `ENABLE_*` packs (the startup downloader writes to the resolved model root) or with the bootstrap script:
+1. Create a Global Volume in **Storage**. It has no fixed size; it grows with what you store (the full model set is about 240 GB).
+2. Deploy the template and, under **Persistent storage**, click **Add volume** and pick the Global Volume.
+3. **Change its mount path to `/workspace-global`.** RunPod defaults it to `/workspace`; click the pencil icon next to the path and edit it. If the Global Volume is left on `/workspace`, Studio's database and run history land on object storage and will misbehave.
+4. Set the pod's own volume disk (mounted at `/workspace`) to about **50 GB** for settings, runs, and outputs. Skip the regional Network Volume, since it would pin the pod to one datacenter. The pod volume survives stopping the pod but is deleted with it, so download outputs you want to keep first.
+5. Leave `MODELS_LOCATION=auto`. Set `MODELS_LOCATION=global` or `MODELS_LOCATION=workspace` to force a location, or set `MODELS_DIR` to a custom path (any value other than `/workspace/models` wins over `MODELS_LOCATION`).
+6. Populate the models from a pod that has the Global Volume attached, either by enabling the `ENABLE_*` packs (the startup downloader writes to the resolved model root) or with the bootstrap script:
 
 ```bash
 python3 setup_runpod_volume.py --workspace /workspace --models-dir /workspace-global/models --all
