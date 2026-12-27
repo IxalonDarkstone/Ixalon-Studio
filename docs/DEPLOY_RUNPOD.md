@@ -6,7 +6,13 @@ This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The i
 
 ## One-pass setup
 
-### 1. Before deploying: license and secrets
+### 1. Sign up for RunPod
+
+New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p) and add a few dollars of credit under Billing. Already have an account? Skip to step 2.
+
+### 2. Tokens and RunPod secrets (do this before anything else)
+
+Set these up right after signing in, before you open the deploy link. The first boot needs them to download every model.
 
 1. **Accept the Ideogram license.** Sign in to Hugging Face and accept the terms on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy). Image Edit uses these files. Then create a **read** token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
 2. **Create a Civitai API key** at [civitai.com/user/account](https://civitai.com/user/account) (API Keys). The Wan 2.2 SnatchKiss models, the Wan motion LoRAs, the DaSiWa MiniMax H3 model, and two Krea LoRAs come from Civitai.
@@ -18,11 +24,11 @@ This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The i
 
 If a secret is missing, Studio still starts. The files that need that token are skipped, and the end-of-download summary in the pod log lists each skipped file and why. Create the secret and restart the pod to fetch them; files already downloaded are kept.
 
-### 2. Open the deploy link and pick a GPU
+### 3. Open the deploy link and pick a GPU
 
 Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a GPU with **32 GB of VRAM or more**. The **RTX 5090** is recommended. See [choosing a GPU](#reference-choosing-a-gpu) for the alternatives.
 
-### 3. Storage
+### 4. Storage
 
 Pick one:
 
@@ -31,7 +37,7 @@ Pick one:
 
 With a Global Volume, Studio data (settings, Library, runs, outputs) lives on the pod's 40 GB container disk at `/workspace`, because the new deploy page has no separate pod volume. That disk is wiped when the pod is stopped or restarted, so download outputs you want to keep (Library ZIP) first. Models on the Global Volume are kept.
 
-### 4. Deploy and wait
+### 5. Deploy and wait
 
 1. Click **Deploy**. Do not edit environment variables: every model pack is on by default, and `MODELS_LOCATION=auto` picks the right model folder.
 2. Open the pod's **logs**. You should see:
