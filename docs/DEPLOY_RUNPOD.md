@@ -30,7 +30,7 @@ Use a GPU with **32 GB of VRAM or more**. Studio's default model stack leans hea
 ## 2. Create a Network Volume
 
 1. In the RunPod console open **Storage** and create a **Network Volume**.
-2. Size: **150 GB or more** if you install all model packs (Krea, Anima, Wan, MiniMax H3, upscalers, edit models, and the LLM). Smaller is fine if you only use some features.
+2. Size: **300 GB or more** if you install all model packs (the full set is about 240 GB) (Krea, Anima, Wan, MiniMax H3, upscalers, edit models, and the LLM). Smaller is fine if you only use some features.
 3. Note the region: pods must be launched in the same region as the volume.
 
 ## 3. Volume folder layout
