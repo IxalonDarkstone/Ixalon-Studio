@@ -126,6 +126,8 @@ Dropped from the public manifest: the custom Ixalon LoRAs, `sec/SeC-4B-fp16.safe
 | Krea | `loras/Krea/krea2_identity_edit_v1_2.safetensors` | Hugging Face download | `conradlocke/krea2-identity-edit`, gated=false, HEAD 302 | Public Hugging Face |
 | Krea | `loras/KreaSlider/krea2filterbypass3.safetensors` | Hugging Face download | `uzumix/krea2filterbypass3.safetensors`, gated=false, HEAD 302 | Public Hugging Face |
 | Krea | `loras/KreaSlider/age_krea2_loraholic.safetensors` | Civitai download | Civitai model 2533032, version 3067659, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/KreaNew/NIJI_MAGIC_v1.safetensors` | Civitai download | Civitai model 2875326, version 3249126 (Krea 2), used by the Krea Anime style | Civitai, `CIVITAI_TOKEN` required |
+| Krea | `loras/KreaReal/Verite_realism.safetensors` | Civitai download | Civitai model 2725430, version 3431552 (Krea 2, primary file `Verite_realism.safetensors`), used by the Krea Anime style | Civitai, `CIVITAI_TOKEN` required |
 | Anima | `diffusion_models/Anima/dasiwaAnima_obsidianArchivesV2_full_bf16.safetensors` | Hugging Face download | `darksidewalker/DaSiWa-Anima`, `Non-Distilled/dasiwaAnima_obsidianArchivesV2-bf16.safetensors`, gated=false, HEAD 302; saved under the Studio filename | Public Hugging Face |
 | Anima | `text_encoders/anima_baseV10_txt.safetensors` | Hugging Face download | `B0rghese/anima_baseV10_txt`, gated=false, HEAD 302 | Public Hugging Face |
 | Wan | `diffusion_models/WAN2.2/DasiwaWAN22I2V14BLightspeed_snatchkissHighV11.safetensors` | Civitai download | Civitai model 1981116 (DaSiWa WAN 2.2 I2V 14B Lightspeed), version 2953474 SnatchKiss High v11, primary fp8 file, unauthenticated request 401 | Civitai, `CIVITAI_TOKEN` required |

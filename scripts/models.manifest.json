@@ -95,6 +95,24 @@
           "gated": false,
           "auth_required": true,
           "terms_url": "https://civitai.com/models/2533032"
+        },
+        {
+          "target": "loras/KreaNew/NIJI_MAGIC_v1.safetensors",
+          "url": "https://civitai.com/api/download/models/3249126",
+          "source_hint": "Civitai Niji Magic (model 2875326, version 3249126, Krea 2) / local loras/KreaNew/NIJI_MAGIC_v1.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2875326"
+        },
+        {
+          "target": "loras/KreaReal/Verite_realism.safetensors",
+          "url": "https://civitai.com/api/download/models/3431552",
+          "source_hint": "Civitai Krea 2 NSFW V5 (model 2725430, version 3431552, Krea 2; primary file Verite_realism.safetensors) / local loras/KreaReal/Verite_realism.safetensors",
+          "host": "civitai",
+          "gated": false,
+          "auth_required": true,
+          "terms_url": "https://civitai.com/models/2725430"
         }
       ]
     },
