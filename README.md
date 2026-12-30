@@ -28,7 +28,7 @@ New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p).
 
 ## Deploy on Vast.ai
 
-An alternative when RunPod GPUs are unavailable. Open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=26e700c0456c58fc049a1b537d67bc8c)**. Choose **150 GB** of disk for a typical set of models or **300 GB** for everything. Once Studio is open, paste your Hugging Face and Civitai tokens in **Settings > Connections > Model download tokens**.
+An alternative when RunPod GPUs are unavailable. Open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=c6b2b2a58ae623ad33f5ad31d1b3abcd)**. Choose **150 GB** of disk for a typical set of models or **300 GB** for everything. Once Studio is open, paste your Hugging Face and Civitai tokens in **Settings > Connections > Model download tokens**.
 
 Full guide: **[docs/DEPLOY_VAST.md](docs/DEPLOY_VAST.md)**
 

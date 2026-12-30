@@ -2,7 +2,7 @@
 
 This guide deploys the same all-in-one Ixalon Studio GPU image on [Vast.ai](https://cloud.vast.ai/), as an alternative when RunPod has no GPUs available. The image contains Studio, ComfyUI with the Studio custom nodes, `llama-server`, `llama-swap`, and `ffmpeg`. **No model weights are baked into the image, and nothing downloads at boot.** Once Studio is open, download only the model packs you want, using **Download models** in each section.
 
-> Deploy link: [Deploy on Vast.ai](https://cloud.vast.ai/?template_id=26e700c0456c58fc049a1b537d67bc8c) (public template **Ixalon Studio**, hash `26e700c0456c58fc049a1b537d67bc8c`).
+> Deploy link: [Deploy on Vast.ai](https://cloud.vast.ai/?template_id=c6b2b2a58ae623ad33f5ad31d1b3abcd) (public template **Ixalon Studio**, hash `c6b2b2a58ae623ad33f5ad31d1b3abcd`).
 
 ## One-pass setup
 
@@ -24,7 +24,7 @@ If a token is missing, Studio still starts, but downloads that need that token f
 
 ### 3. Open the deploy link and pick a GPU
 
-Open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=26e700c0456c58fc049a1b537d67bc8c)**. The template already applies these search filters (Vast's default also limits results to verified, rentable hosts):
+Open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=c6b2b2a58ae623ad33f5ad31d1b3abcd)**. The template already applies these search filters (Vast's default also limits results to verified, rentable hosts):
 
 ```text
 num_gpus=1 gpu_ram>=32 cuda_vers>=13.0 driver_version>=580.0.0 inet_down>=500 reliability>=0.98 disk_space>=150 direct_port_count>=3 cpu_arch=amd64
