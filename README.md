@@ -12,25 +12,18 @@ It is built for creators who want one consistent interface over several ComfyUI 
 
 [![Deploy on RunPod](https://img.shields.io/badge/Deploy%20on-RunPod-673ab7?style=for-the-badge)](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)
 
-One deploy gives you the whole Studio: every model pack (about 230 to 240 GB) downloads on first boot, and there are no environment variables to edit afterwards.
+Slim **24 GB+ Cloud build** with on-demand model downloads (70.4 GB required / 82.6 GB max for all three packs: Krea 2, Anima, and Wan 2.2) and a configurable OpenAI-compatible **Writer Endpoint** (defaults to xAI Grok 4.3; also works with OpenRouter or your own home GPU over Tailscale/ngrok).
 
 1. **Sign up** at [RunPod](https://runpod.io?ref=6hkhj57p) (skip if you have an account) and add a little credit.
-2. **Tokens first, before deploying:** accept the license on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy), then create a Hugging Face read token and a Civitai API key. After Studio starts, paste them in **Settings > Connections > Model download tokens**. (Optional: RunPod secrets named `hf_token` and `civitai_token` also work; the template reads them automatically.)
-3. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a GPU with **32 GB of VRAM or more**. **RTX 5090 32 GB** is recommended; see [GPU recommendations and tradeoffs](docs/DEPLOY_RUNPOD.md#reference-choosing-a-gpu).
-4. Storage: attach a **Global Volume** mounted at **`/workspace-global`** (plan for about 300 GB of stored models), or a **300 GB Network Volume** at `/workspace`. The "Nothing mounted at the template's path" warning is expected when you use a Global Volume.
-5. Click **Deploy** and watch the pod logs until `[start] ... Studio is ready on port 8790` appears (roughly 30 to 90 minutes on the first boot while models download). Then open `https://<pod-id>-8790.proxy.runpod.net`.
+2. **Get your keys:** an xAI API key (or any OpenAI-compatible endpoint key) for writing/describe/timelines, plus a Hugging Face read token and a Civitai API key for model downloads.
+3. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a **CUDA 13** GPU with **24 GB of VRAM or more** (RTX 4090, 3090, L4, A5000, L40S, RTX 5090). Tip: do initial downloads on a cheap 24 GB GPU, then switch to your preferred GPU.
+4. Storage: attach a **Global Volume** mounted at **`/workspace-global`**, or a **100–120 GB Network Volume** at `/workspace`.
+5. Click **Deploy**, open port **8790** once logs say Studio is ready (1–2 minutes), paste your keys in **Settings > Connections**, and download the packs you want in **Models**.
 
 Full guide: **[docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md)** · Local Docker guide: **[docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md)**
 
 New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p).
 
----
-
-## Deploy on Vast.ai
-
-An alternative when RunPod GPUs are unavailable. Open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=c6b2b2a58ae623ad33f5ad31d1b3abcd)**. Choose **150 GB** of disk for a typical set of models or **300 GB** for everything. Once Studio is open, paste your Hugging Face and Civitai tokens in **Settings > Connections > Model download tokens**.
-
-Full guide: **[docs/DEPLOY_VAST.md](docs/DEPLOY_VAST.md)**
 
 ## Key features
 
@@ -141,7 +134,6 @@ cd Ixalon-Studio
 | Document | Contents |
 | --- | --- |
 | [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md) | One-pass RunPod deployment: secrets, 32 GB+ GPU sizing, Global or Network Volume, first-boot downloads, model gating audit, environment variable reference |
-| [docs/DEPLOY_VAST.md](docs/DEPLOY_VAST.md) | Vast.ai deployment: account tokens, host filters, disk sizing, opening Studio, cost and privacy |
 | [docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md) | Local GPU Docker Compose: NVIDIA Container Toolkit, `.env.docker`, localhost-only ports, optional Tailscale HTTPS sidecar, studio-only mode |
 | [docs/ARCHITECTURE_AND_FEATURES.md](docs/ARCHITECTURE_AND_FEATURES.md) | Process supervision, VRAM lifecycle and handoff, feature map with the tech stack behind each feature |
 | [docs/WORKFLOW_DIAGRAMS.md](docs/WORKFLOW_DIAGRAMS.md) | Flow diagrams for every image, video, describe, and avatar pipeline |
