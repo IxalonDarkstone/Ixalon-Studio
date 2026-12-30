@@ -4,6 +4,8 @@ This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The i
 
 > Deploy link: [Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p) (template **Ixalon Studio**, `uty91nebu1`). New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p).
 
+> No GPUs available on RunPod? Use the same image on Vast.ai: **[Deploy Ixalon Studio on Vast.ai](DEPLOY_VAST.md)**.
+
 ## One-pass setup
 
 ### 1. Sign up for RunPod

@@ -26,6 +26,12 @@ New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p).
 
 ---
 
+## Deploy on Vast.ai
+
+An alternative when RunPod GPUs are unavailable. Save `HF_TOKEN` and `CIVITAI_TOKEN` in your [Vast account environment variables](https://cloud.vast.ai/account/), then open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=26e700c0456c58fc049a1b537d67bc8c)**. Choose **150 GB** of disk for a typical set of models or **300 GB** for everything.
+
+Full guide: **[docs/DEPLOY_VAST.md](docs/DEPLOY_VAST.md)**
+
 ## Key features
 
 - **Create**: Krea 2 and Anima Turbo image generation with optional watermark, local VLM image describing (Krea 2 / Anima prompt styles, optional inventory pass), prompt tools, and bulk describing with one-click batch render.
@@ -135,6 +141,7 @@ cd Ixalon-Studio
 | Document | Contents |
 | --- | --- |
 | [docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md) | One-pass RunPod deployment: secrets, 32 GB+ GPU sizing, Global or Network Volume, first-boot downloads, model gating audit, environment variable reference |
+| [docs/DEPLOY_VAST.md](docs/DEPLOY_VAST.md) | Vast.ai deployment: account tokens, host filters, disk sizing, opening Studio, cost and privacy |
 | [docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md) | Local GPU Docker Compose: NVIDIA Container Toolkit, `.env.docker`, localhost-only ports, optional Tailscale HTTPS sidecar, studio-only mode |
 | [docs/ARCHITECTURE_AND_FEATURES.md](docs/ARCHITECTURE_AND_FEATURES.md) | Process supervision, VRAM lifecycle and handoff, feature map with the tech stack behind each feature |
 | [docs/WORKFLOW_DIAGRAMS.md](docs/WORKFLOW_DIAGRAMS.md) | Flow diagrams for every image, video, describe, and avatar pipeline |
