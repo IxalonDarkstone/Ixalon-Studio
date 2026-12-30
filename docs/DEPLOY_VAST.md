@@ -10,19 +10,17 @@ This guide deploys the same all-in-one Ixalon Studio GPU image on [Vast.ai](http
 
 [Sign up for Vast.ai](https://cloud.vast.ai/), verify your email, and add a few dollars of credit under **Billing**. Leave automatic billing off if you want to cap spending. Already have an account? Skip to step 2.
 
-### 2. Tokens and Vast account environment variables (do this before anything else)
+### 2. Tokens (have them ready; enter them in Studio after it starts)
 
-Set these up right after signing in, before you rent an instance. Each renter uses their own tokens; none are stored in the template.
+Each renter uses their own tokens; none are stored in the template.
 
 1. **Accept the Ideogram license.** Sign in to Hugging Face and accept the terms on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy). Image Edit uses these files. Then create a **read** token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
 2. **Create a Civitai API key** at [civitai.com/user/account](https://civitai.com/user/account) (API Keys). The Wan 2.2 SnatchKiss models, the Wan motion LoRAs, the DaSiWa MiniMax H3 model, and two Krea LoRAs come from Civitai.
-3. Open [Vast account settings](https://cloud.vast.ai/account/), find **Environment Variables**, and add:
-   - `HF_TOKEN`: your Hugging Face read token.
-   - `CIVITAI_TOKEN`: your Civitai API key.
+3. **Enter them in Studio.** Once Studio is open, go to **Settings > Connections > Model download tokens**, paste the **Hugging Face token** and the **Civitai token**, and click **Save** for each. The tokens are stored on the instance disk under `/workspace/studio_data`, so they survive a stop and start, and they are only ever shown masked. Downloads that are queued or started afterwards use a newly saved token right away, with no restart.
 
-   Click **+** after each one, then **Save Edits**. Use exactly these uppercase names. Vast injects account environment variables into every instance you create.
+**Optional:** you can instead add `HF_TOKEN` and `CIVITAI_TOKEN` under **Environment Variables** in your [Vast account settings](https://cloud.vast.ai/account/) before creating the instance. Vast does not always pass account environment variables into new instances, so if Studio reports that a token is not set, enter it in Settings > Connections. A non-empty environment variable takes priority over a token saved in Settings.
 
-If a token is missing, Studio still starts, but downloads that need that token fail. Never put tokens into a shared template or into the template's Docker Options.
+If a token is missing, Studio still starts, but downloads that need that token fail and point you to Settings > Connections. Never put tokens into a shared template or into the template's Docker Options.
 
 ### 3. Open the deploy link and pick a GPU
 
@@ -155,7 +153,7 @@ Many Vast hosts are community machines owned by individuals. Vast isolates rente
 | Price and availability | Fixed price per GPU type; availability can be limited | Varies by host; often more 5090 supply and lower hourly prices |
 | Storage | Separate container disk and network or Global Volume | One fixed-size instance disk; optional volumes tied to one machine |
 | Reusing models | Move a volume between pods within the supported region or globally | Keep the same instance, or reuse a volume on the same machine |
-| Tokens | RunPod secrets `hf_token` and `civitai_token` | Account environment variables `HF_TOKEN` and `CIVITAI_TOKEN` |
+| Tokens | Settings > Connections in Studio (or optional RunPod secrets `hf_token` and `civitai_token`) | Settings > Connections in Studio (or optional account environment variables `HF_TOKEN` and `CIVITAI_TOKEN`) |
 | Opening Studio | HTTPS address `https://<pod-id>-8790.proxy.runpod.net` | **Open** button or direct `http://<public-ip>:<external-port>` |
 | Extra costs | Storage on volumes | Storage and per-host bandwidth charges |
 

@@ -15,7 +15,7 @@ It is built for creators who want one consistent interface over several ComfyUI 
 One deploy gives you the whole Studio: every model pack (about 230 to 240 GB) downloads on first boot, and there are no environment variables to edit afterwards.
 
 1. **Sign up** at [RunPod](https://runpod.io?ref=6hkhj57p) (skip if you have an account) and add a little credit.
-2. **Tokens first, before deploying:** accept the license on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy), then create two RunPod secrets named `hf_token` (Hugging Face read token) and `civitai_token` (Civitai API key). The template reads them automatically.
+2. **Tokens first, before deploying:** accept the license on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy), then create a Hugging Face read token and a Civitai API key. After Studio starts, paste them in **Settings > Connections > Model download tokens**. (Optional: RunPod secrets named `hf_token` and `civitai_token` also work; the template reads them automatically.)
 3. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a GPU with **32 GB of VRAM or more**. **RTX 5090 32 GB** is recommended; see [GPU recommendations and tradeoffs](docs/DEPLOY_RUNPOD.md#reference-choosing-a-gpu).
 4. Storage: attach a **Global Volume** mounted at **`/workspace-global`** (plan for about 300 GB of stored models), or a **300 GB Network Volume** at `/workspace`. The "Nothing mounted at the template's path" warning is expected when you use a Global Volume.
 5. Click **Deploy** and watch the pod logs until `[start] ... Studio is ready on port 8790` appears (roughly 30 to 90 minutes on the first boot while models download). Then open `https://<pod-id>-8790.proxy.runpod.net`.
@@ -28,7 +28,7 @@ New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p).
 
 ## Deploy on Vast.ai
 
-An alternative when RunPod GPUs are unavailable. Save `HF_TOKEN` and `CIVITAI_TOKEN` in your [Vast account environment variables](https://cloud.vast.ai/account/), then open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=26e700c0456c58fc049a1b537d67bc8c)**. Choose **150 GB** of disk for a typical set of models or **300 GB** for everything.
+An alternative when RunPod GPUs are unavailable. Open **[Deploy on Vast.ai](https://cloud.vast.ai/?template_id=26e700c0456c58fc049a1b537d67bc8c)**. Choose **150 GB** of disk for a typical set of models or **300 GB** for everything. Once Studio is open, paste your Hugging Face and Civitai tokens in **Settings > Connections > Model download tokens**.
 
 Full guide: **[docs/DEPLOY_VAST.md](docs/DEPLOY_VAST.md)**
 

@@ -12,19 +12,19 @@ This guide deploys the all-in-one Ixalon Studio GPU image on a RunPod pod. The i
 
 New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p) and add a few dollars of credit under Billing. Already have an account? Skip to step 2.
 
-### 2. Tokens and RunPod secrets (do this before anything else)
+### 2. Tokens (have them ready; enter them in Studio after it starts)
 
-Set these up right after signing in, before you open the deploy link. The first boot needs them to download every model.
+Get your tokens right after signing in, before you open the deploy link. The simplest way to give them to Studio is **Settings > Connections > Model download tokens** once Studio is open: paste the **Hugging Face token** and the **Civitai token** and click **Save** for each. They are stored on the pod's volume under the Studio data folder, survive a stop and start, and are only ever shown masked. Queued and later downloads use a newly saved token right away, with no restart.
 
 1. **Accept the Ideogram license.** Sign in to Hugging Face and accept the terms on [ideogram-ai/Ideogram-4.6-dev-Comfy](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy). Image Edit uses these files. Then create a **read** token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens).
 2. **Create a Civitai API key** at [civitai.com/user/account](https://civitai.com/user/account) (API Keys). The Wan 2.2 SnatchKiss models, the Wan motion LoRAs, the DaSiWa MiniMax H3 model, and two Krea LoRAs come from Civitai.
-3. **Create two RunPod secrets** in the RunPod console (Secrets):
+3. **Optional: create two RunPod secrets** in the RunPod console (Secrets):
    - `hf_token`: your Hugging Face read token.
    - `civitai_token`: your Civitai API key.
 
    The template already points `HF_TOKEN` and `CIVITAI_TOKEN` at these secrets with `{{ RUNPOD_SECRET_hf_token }}` and `{{ RUNPOD_SECRET_civitai_token }}`, so you never type a token into the pod settings. Use exactly these two names.
 
-If a secret is missing, Studio still starts. The files that need that token are skipped, and the end-of-download summary in the pod log lists each skipped file and why. Create the secret and restart the pod to fetch them; files already downloaded are kept.
+A non-empty environment variable takes priority over a token saved in Settings. If neither is set, Studio still starts. The files that need that token are skipped, and the end-of-download summary in the pod log lists each skipped file and why. Create the secret and restart the pod to fetch them; files already downloaded are kept.
 
 ### 3. Open the deploy link and pick a GPU
 
