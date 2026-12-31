@@ -15,10 +15,11 @@ It is built for creators who want one consistent interface over several ComfyUI 
 Slim **24 GB+ Cloud build** with on-demand model downloads (70.4 GB required / 82.6 GB max for all three packs: Krea 2, Anima, and Wan 2.2) and a configurable OpenAI-compatible **Writer Endpoint** (defaults to xAI Grok 4.3; also works with OpenRouter or your own home GPU over Tailscale/ngrok).
 
 1. **Sign up** at [RunPod](https://runpod.io?ref=6hkhj57p) (skip if you have an account) and add a little credit.
-2. **Get your keys:** an xAI API key (or any OpenAI-compatible endpoint key) for writing/describe/timelines, plus a Hugging Face read token and a Civitai API key for model downloads.
-3. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a **CUDA 13** GPU with **24 GB of VRAM or more** (RTX 4090, 3090, L4, A5000, L40S, RTX 5090). Tip: do initial downloads on a cheap 24 GB GPU, then switch to your preferred GPU.
-4. Storage: attach a **Global Volume** mounted at **`/workspace-global`**, or a **100–120 GB Network Volume** at `/workspace`.
-5. Click **Deploy**, open port **8790** once logs say Studio is ready (1–2 minutes), paste your keys in **Settings > Connections**, and download the packs you want in **Models**.
+2. **Get a writer key (required):** choose an OpenAI-compatible writer before deploying. We recommend Grok 4.3 from xAI for its creativity and leniency with adult fiction writing. Create an API key at [console.x.ai](https://console.x.ai/). Once Studio is running, enter the Base URL `https://api.x.ai/v1`, your API key, and the model `grok-4.3` in **Settings > Connections > Writer**, then save. Alternatives: **OpenRouter** (`https://openrouter.ai/api/v1`) or your own home **LM Studio / Ollama / llama.cpp** GPU server exposed over **Tailscale** or **ngrok**, with that provider's API key and model. Studio needs a configured writer for all text generation, Describe, Variants, and Wan 2.2 timelines.
+3. **Get your model download tokens:** a Hugging Face read token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) and a Civitai API key at [civitai.com/user/account](https://civitai.com/user/account). Paste both into **Settings > Connections > Model download tokens** once Studio is running. RunPod Secrets are optional.
+4. Open **[Deploy on RunPod](https://console.runpod.io/deploy?template=uty91nebu1&ref=6hkhj57p)** and pick a **CUDA 13** GPU with **24 GB of VRAM or more** (RTX 4090, 3090, L4, A5000, L40S, RTX 5090). Tip: do initial downloads on a cheap 24 GB GPU, then switch to your preferred GPU.
+5. Storage: attach a **Global Volume** mounted at **`/workspace-global`**, or a **100–120 GB Network Volume** at `/workspace`.
+6. Click **Deploy**, open port **8790** once logs say Studio is ready (1–2 minutes), paste your keys in **Settings > Connections**, and download the packs you want in **Models**.
 
 Full guide: **[docs/DEPLOY_RUNPOD.md](docs/DEPLOY_RUNPOD.md)** · Local Docker guide: **[docs/DEPLOY_LOCAL_DOCKER.md](docs/DEPLOY_LOCAL_DOCKER.md)**
 

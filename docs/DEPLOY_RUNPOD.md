@@ -17,13 +17,12 @@ Models download **on demand** from inside Studio (only the packs you actually us
 
 New to RunPod? [Sign up for RunPod](https://runpod.io?ref=6hkhj57p) and add a few dollars of credit under **Billing**. Already have an account? Skip to step 2.
 
-### 2. Get your API keys and tokens
+### 2. Get a writer key and model download tokens
 
 Have these ready before you open Studio; you will paste them into **Settings > Connections** once Studio is running (they are saved on your volume, survive stop/start, and are only ever shown masked):
 
-1. **Writer Endpoint API key (required for Write, Describe, Variants, and Wan 2.2 timelines):**
-   - **Default (xAI Grok 4.3):** create an API key at [console.x.ai](https://console.x.ai/). Studio defaults to `https://api.x.ai/v1` and model `grok-4.3`.
-   - **Any OpenAI-compatible endpoint works:** you can point **Settings > Connections > Writer Endpoint** at **OpenRouter** (`https://openrouter.ai/api/v1`), or at your own home **LM Studio / Ollama / llama.cpp** GPU server exposed over **Tailscale** or **ngrok**. An optional **Vision model** field lets you use a separate vision-capable model for Image Describe and Wan 2.2 timelines (leave blank to reuse the main model).
+1. **Get a writer key (required):** choose an OpenAI-compatible writer before deploying. We recommend Grok 4.3 from xAI for its creativity and leniency with adult fiction writing. Create an API key at [console.x.ai](https://console.x.ai/). Once Studio is running, enter the Base URL `https://api.x.ai/v1`, your API key, and the model `grok-4.3` in **Settings > Connections > Writer**, then save. Alternatives: **OpenRouter** (`https://openrouter.ai/api/v1`) or your own home **LM Studio / Ollama / llama.cpp** GPU server exposed over **Tailscale** or **ngrok**, with that provider's API key and model. Studio needs a configured writer for all text generation, Describe, Variants, and Wan 2.2 timelines.
+   - An optional **Vision model** field lets you use a separate vision-capable model for Image Describe and Wan 2.2 timelines (leave blank to reuse the main model).
 2. **Hugging Face read token** at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) (for Hugging Face model downloads).
 3. **Civitai API key** at [civitai.com/user/account](https://civitai.com/user/account) (API Keys) — required for Wan 2.2 Snatchkiss, Wan LoRAs, and Civitai-hosted Krea/Anima models.
 4. **Optional RunPod secrets:** you can also store `hf_token` and `civitai_token` under RunPod **Secrets**; the template reads `HF_TOKEN={{ RUNPOD_SECRET_hf_token }}` and `CIVITAI_TOKEN={{ RUNPOD_SECRET_civitai_token }}` automatically. A non-empty environment variable takes priority over a token saved in Settings.
@@ -50,7 +49,7 @@ Pick one:
 2. Watch the pod logs until `[start] ... Studio is ready on port 8790` appears (usually 1–2 minutes since nothing pre-downloads at boot).
 3. Open port **8790**: `https://<pod-id>-8790.proxy.runpod.net`.
 4. Open **Settings > Connections**:
-   - Paste your **Writer API key** (xAI or your chosen OpenAI-compatible provider) and adjust Base URL / Model / optional Vision model if not using xAI Grok 4.3.
+   - **Required:** save the Base URL, API key, and Model for your writer (xAI Grok 4.3, OpenRouter, or your home GPU) in **Settings > Connections**. Set the optional Vision model only if needed.
    - Paste your **Hugging Face** and **Civitai** tokens under **Model download tokens**.
 5. Open **Models** (or click the inline **Download models** panel inside Create / Animate) and download only the packs you want.
 
